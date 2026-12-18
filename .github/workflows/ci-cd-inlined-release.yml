@@ -1,0 +1,86 @@
+name: CI/CD Inlined Release Bundle & Tag Deploy
+
+on:
+  push:
+    branches: [main, release]
+  pull_request:
+    branches: [main, release]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional explicit release tag (e.g. v1.0.2); defaults to v<versionName>.<versionCode>-<shortsha>"
+        required: false
+        type: string
+      publish_github_release:
+        description: "Attach compiled inlined bundle & SHA-256 manifest to GitHub Releases"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-bundle:
+    name: Compile, Self-Test & Tag Inlined Full-Stack Bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository with full tag history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run full verification suite
+        run: bash scripts/verify_and_package.sh
+
+      - name: Build single-file inlined bundle, configure remote rules & push compiled release tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_AUTHOR_NAME: "github-actions[bot]"
+          GIT_AUTHOR_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com"
+        run: |
+          ARGS=(
+            --remote origin
+            --remote-url "https://github.com/${GITHUB_REPOSITORY}.git"
+          )
+          if [[ -n "${{ inputs.release_tag }}" ]]; then
+            ARGS+=(--tag "${{ inputs.release_tag }}")
+          fi
+
+          # Pull requests run in dry-run mode (--no-push); main pushes & workflow_dispatch push the compiled release tag
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            ARGS+=(--no-push)
+          else
+            REMOTE_TAG="${{ inputs.release_tag }}"
+            if [[ -z "$REMOTE_TAG" ]]; then
+              VER_NAME="$(sed -n 's/.*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+              VER_CODE="$(sed -n 's/.*versionCode[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)"
+              REMOTE_TAG="v${VER_NAME:-1.0}.${VER_CODE:-1}-$(git rev-parse --short=7 HEAD)"
+            fi
+            if git ls-remote --exit-code --tags origin "refs/tags/${REMOTE_TAG}" >/dev/null 2>&1 && [[ -z "${{ inputs.release_tag }}" ]]; then
+              echo "[ci] Tag ${REMOTE_TAG} already exists on origin; running verification in --no-push mode."
+              ARGS+=(--force-tag --no-push)
+            elif [[ "${{ inputs.publish_github_release }}" == "true" || "${GITHUB_EVENT_NAME}" == "push" ]]; then
+              ARGS+=(--github-release)
+            fi
+          fi
+
+          bash scripts/ci_cd_deploy_release.sh "${ARGS[@]}"
+
+      - name: Upload compiled release bundle & cryptographic manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: l-eeg-personal-inlined-release-bundle
+          if-no-files-found: error
+          path: |
+            dist/l-eeg-personal-release-bundle.cjs
+            dist/l-eeg-personal-inlined.html
+            dist/release-manifest.json
+            dist/SHA256SUMS.release
