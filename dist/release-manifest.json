@@ -1,0 +1,850 @@
+{
+  "schema": "L-EEG-PERSONAL-INLINED-RELEASE-v1",
+  "applicationName": "SY4-EEG BlockMind // Control Room v8.0",
+  "applicationId": "com.aistudio.sy4eeg.vqkxmr",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "releaseTag": "v1.0.1-b9f6a29",
+  "gitCommit": "b9f6a29ef6ec5bd7e02f447c3bca11517c0234ca",
+  "gitShortCommit": "b9f6a29",
+  "builtAt": "2026-12-18T16:32:43.000Z",
+  "sourceDateEpoch": 1797611563,
+  "securityInvariants": {
+    "zeroSecretPolicy": "ISA_02_NO_API_KEY_IN_SECRET",
+    "zeroExternalCdn": true,
+    "defaultBindHost": "127.0.0.1",
+    "defaultBindPort": 8420,
+    "honestOdmState503WhenMissing": true,
+    "excludedChatSnapshots": true,
+    "register0x200f": {
+      "raw_hex": "0x0700",
+      "enforced_hex": "0x270F",
+      "mask": "0x200F",
+      "b15_parity": 0
+    }
+  },
+  "bundledLayers": {
+    "frontendUi": {
+      "inlinedHtmlSurfaces": [
+        {
+          "route": "/",
+          "source": "index.html",
+          "bytes": 149359,
+          "sha256": "24490cfce0cb332484e4a572c378fb08648a4e547be1e539833763cd84c78fcf"
+        },
+        {
+          "route": "/profiler",
+          "source": "app/src/main/assets/webgl_stress_tester_glsl_profiler_time_c9677a6f.html",
+          "bytes": 87420,
+          "sha256": "f37afbf6f75fe9e1dfeaa5ec439fdcf1fe4c06666a7b9d4c48899f7d018be96b"
+        },
+        {
+          "route": "/wiki",
+          "source": "docs/wiki.html",
+          "bytes": 12306,
+          "sha256": "8edb7d99f0da987b46a6582b624cee8534e1f21c71c0ba9779e9aceec45a9de4"
+        },
+        {
+          "route": "/local-link-index.js",
+          "source": "app/src/main/assets/local-link-index.js",
+          "bytes": 4916,
+          "sha256": "dbdd068e3b879b0fb40c658a2fb2811067dc9a5d5026ebc57aba1da6fe69b81d"
+        }
+      ],
+      "composeComponentCount": 20,
+      "composeComponents": [
+        {
+          "path": "app/src/main/java/com/example/ui/components/AtlasKnowabilityCenterSpineCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1036,
+          "bytes": 50042,
+          "sha256": "0e181289ae189633a408249f075247d58aac8b183ad6a3668c032d6564675964",
+          "symbols": [
+            "AtlasKnowabilityCenterSpineCard"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/BiometricsHudDeck.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1173,
+          "bytes": 53031,
+          "sha256": "c3583995a6c7914f01c6ce949aee609679f182d798fa299c214d45aed39cb4bc",
+          "symbols": [
+            "BiometricsHudDeck",
+            "drawChannelTrace"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/CodexAndSpectDecks.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1569,
+          "bytes": 69212,
+          "sha256": "a0b65277ee71114a2ae457473470807c2526e82e7e7e6e3a37331f5bb8ded38c",
+          "symbols": [
+            "CodexAndShaHudDeck",
+            "SpectLocalStatsHudDeck",
+            "GlslSourceCodeModal",
+            "BenchmarkReportModal",
+            "ReportRow",
+            "EmbeddedHtmlProfilerModal",
+            "shouldOverrideUrlLoading"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/GlobalVsPersonalDeployWhitepaperCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 560,
+          "bytes": 24210,
+          "sha256": "9d8eb62ad0e6aa30efa6497e0f48bf6315f8c85220330fd8b154029f0caa0881",
+          "symbols": [
+            "GlobalVsPersonalDeployWhitepaperCard"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/GlslViewport.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1767,
+          "bytes": 75731,
+          "sha256": "7041988167f569a36ddf4400fa2f503d884346d0fa15b445f4b6093cb6e51d8a",
+          "symbols": [
+            "AxiomGlSurfaceViewport",
+            "DrawScope",
+            "AxiomTopTelemetryHeader",
+            "WidescreenTunnelStageBar",
+            "TelemetryCounterItem",
+            "TelemetryDivider",
+            "StatusBadge",
+            "HeaderActionChip",
+            "HeaderIconButton",
+            "AxiomBottomNavigationDock"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/LocalOnlyPathsInterconnectCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 496,
+          "bytes": 19710,
+          "sha256": "5b3a5980f2237840a47be6f99c61d0cc35c75a048e5599b718629c48de35ed89",
+          "symbols": [
+            "LocalOnlyPathsInterconnectCard",
+            "InterconnectNodeChip",
+            "ServerlessLocalDeployCodexCard"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/MicaComplianceCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 417,
+          "bytes": 18381,
+          "sha256": "cd0ae82776eccd610ce0f4ba834a5526ef6ab1ada8a0d3523e9516e227da7bc6",
+          "symbols": [
+            "MicaComplianceRegime",
+            "MicaComplianceCatalog",
+            "buildVerifiableMicaContract",
+            "MicaComplianceArchitectureCard"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/ModularStackAndLicensingCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1967,
+          "bytes": 91531,
+          "sha256": "ac0c754b2f3fbda6adc695b72f3d42fca5b6e3ce0c00986917a37a09192bc21e",
+          "symbols": [
+            "ModularStackAndLicensingCard"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/ProtocolOIntegrityCoreCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1189,
+          "bytes": 53090,
+          "sha256": "89f6eaec5636c7ad608a90ec4a4e58ea31edad8a92344848d0a5d5540d258bc7",
+          "symbols": [
+            "StealthGateOrbButton",
+            "ProtocolOIntegrityCoreCard",
+            "ProtocolOSublayerGateModal",
+            "ProtocolOCertSublayerModal"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/ScreenFilterAntStudio.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1350,
+          "bytes": 52998,
+          "sha256": "40a390db2f549883cf3ed1e82056d4707d8f4e515832668ead4c46e3347e7ffb",
+          "symbols": [
+            "ScreenFilterAntMode",
+            "ScreenFilterAiUiState",
+            "Idle",
+            "Loading",
+            "Success",
+            "Error",
+            "createProceduralAntLatticeSeedBitmap",
+            "synthesizeLocalAntFilterBitmap",
+            "editLocalAntFilterBitmap",
+            "ScreenFilterAntViewportOverlay",
+            "ScreenFilterAntStudioCard",
+            "ScreenFilterAiControlsSection"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/ScreenShareBestWorkDeck.kt",
+          "role": "frontend-compose-ui",
+          "lines": 826,
+          "bytes": 37622,
+          "sha256": "64dbc6c29745bf5ba052e6100b1a8c2eadb8b41e4c10dcb279145de739db97fd",
+          "symbols": [
+            "BestWorkCategoryFilter",
+            "BestWorkShowcaseItem",
+            "toCodexEntry",
+            "toScreenShareClipboardBrief",
+            "BestWorkShowcaseCatalog",
+            "AsIfScreenShareBestWorkCard",
+            "BestWorkSpotlightFrame",
+            "AsIfScreenShareBestWorkModal"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/ShaderEffectModifier.kt",
+          "role": "frontend-compose-ui",
+          "lines": 326,
+          "bytes": 13949,
+          "sha256": "26dfa0fff9e4c6ededf57a30afdc215bbb3ee49f7711ebec146e81c9c02ba0c0",
+          "symbols": [
+            "ShaderEffectState",
+            "ShaderEffectModifier",
+            "invoke",
+            "Modifier",
+            "DrawScope",
+            "isUnicriticCriticalDrift"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/SpectRoomSensorDashboardCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 654,
+          "bytes": 28160,
+          "sha256": "31c4b3cc10d01dac76215af1ec68ecd84798c4874a44254a6453302e37be81e2",
+          "symbols": [
+            "SpectRoomSensorPathsDashboard",
+            "SensorPathTelemetryRowCard"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/SteelsEvidenceRegistryCard.kt",
+          "role": "frontend-compose-ui",
+          "lines": 648,
+          "bytes": 38470,
+          "sha256": "157b2fc698f71862c8b104587eda2f5a0161072b0046573c595c74b999462ec6",
+          "symbols": [
+            "EvidenceStatusClass",
+            "SteelsEvidenceEntry",
+            "toVerifiableDossierContract",
+            "SteelsEvidenceRegistryCatalog",
+            "SteelsSystemEvidenceRegistryCard",
+            "StatusLayerLine",
+            "EvidenceFieldRow",
+            "EvidenceFilterChip"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/Sy4EegBlockMindDashboardScreen.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1059,
+          "bytes": 44417,
+          "sha256": "e0a31638bbe1351ae2d029112aae03e30d235756c3cf79a8e64f4cd80880c7fb",
+          "symbols": [
+            "Sy4EegBlockMindDashboardScreen",
+            "NeuralOscilloscopeCard",
+            "EegSpectralBandsCard",
+            "BandSliderRow",
+            "BlockMindPolarityAndOsaRadarCard",
+            "SimulatedTelemetryStreamCard",
+            "DashboardKpiPill",
+            "defaultSimulatedOsaCells"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/TunnelHudDeck.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1468,
+          "bytes": 62291,
+          "sha256": "a8bc9f1ab2588cbc31437e298d05441dddc61a663cd7a5825fd79ebbf509f1f6",
+          "symbols": [
+            "TunnelHudDeck",
+            "HudCard",
+            "LabeledSliderRow",
+            "MiniStatBox"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/components/UnicriticHudDeck.kt",
+          "role": "frontend-compose-ui",
+          "lines": 1050,
+          "bytes": 42701,
+          "sha256": "f9f1c21b0cd459be5ecfeb5677bb35d49fb0ebfc27dd98c9a1761864dc0e899d",
+          "symbols": [
+            "UnicriticHudDeck",
+            "UnicriticVerdictHeroBanner",
+            "UnicriticMultiAxisScorePanel",
+            "MultiAxisDetailCard",
+            "UnicriticRecentRemediationsSummaryCard",
+            "AxisScoreBar"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/theme/Color.kt",
+          "role": "frontend-compose-theme",
+          "lines": 30,
+          "bytes": 908,
+          "sha256": "c5554f5b32e97703943b52fbca939c3e834f5457d7467c616513c02ef13cc19b",
+          "symbols": []
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/theme/Theme.kt",
+          "role": "frontend-compose-theme",
+          "lines": 34,
+          "bytes": 832,
+          "sha256": "cb5642630e52b87172a6f360128d08b17eb3d3baa0bb05eeba88e8d8425c9256",
+          "symbols": [
+            "MyApplicationTheme"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/ui/theme/Type.kt",
+          "role": "frontend-compose-theme",
+          "lines": 72,
+          "bytes": 2033,
+          "sha256": "cbfd65c83af053f019e2832569e6afe09b680ccf4c85037f006115a3b9693d64",
+          "symbols": []
+        }
+      ]
+    },
+    "backendDataServices": {
+      "endpoints": [
+        "GET /api/health",
+        "GET /api/state",
+        "GET /api/spect",
+        "GET /api/gate/evaluate",
+        "GET /api/update/3step",
+        "GET /api/components",
+        "GET /api/manifest"
+      ],
+      "moduleCount": 20,
+      "modules": [
+        {
+          "path": "server.cjs",
+          "role": "backend-http-odm-server",
+          "lines": 238,
+          "bytes": 7983,
+          "sha256": "0e254a0bea47b0c1604cd1ac55b4f515e33097da4cc7edf2439d9dad803e4494",
+          "symbols": [
+            "createServer",
+            "resolvePort",
+            "resolveHost",
+            "readGate",
+            "readReport"
+          ]
+        },
+        {
+          "path": "tg_bridge.cjs",
+          "role": "backend-optional-telegram-bridge",
+          "lines": 111,
+          "bytes": 3938,
+          "sha256": "f9e99a62290f3416f1ab99c4f7db0f2e0c49d53814f10225e4b47f6a765db0ac",
+          "symbols": [
+            "startFromEnv",
+            "handleUpdate",
+            "parseAllowlist"
+          ]
+        },
+        {
+          "path": "odm_stack_ctl.sh",
+          "role": "backend-odm-topology-controller",
+          "lines": 204,
+          "bytes": 6656,
+          "sha256": "770623c5e8c0cd6e0eeb63515e136bc21a0e5b8299f7ba23a97ed1fe157f4ebc",
+          "symbols": [
+            "enforce_register_0x200f",
+            "write_preflight_report",
+            "STEELS-ODM-TOPOLOGY-v1"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectDao_Impl.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 986,
+          "bytes": 51168,
+          "sha256": "4c75ca7d350de722175f84a8a91a8ce81d8fade90cda064cdcc6633eb17ec4c7",
+          "symbols": [
+            "SpectDao_Impl",
+            "createQuery",
+            "bind",
+            "insertSpectStat",
+            "insertSpectRoomRecord",
+            "insertVerification",
+            "insertUnicriticVerdict",
+            "insertUnicriticDriftLog",
+            "insertBiometricVerdictAndDriftLog",
+            "getAllSpectStats",
+            "getSpectStatsBySha256Verified",
+            "getSpectStatsByBiometricDrift"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectDao.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 124,
+          "bytes": 4395,
+          "sha256": "2e265bdd19e967b97848ba43a1f50486b7a15c5d34b96fdb1f7429ee731f91eb",
+          "symbols": [
+            "for",
+            "SpectDao",
+            "getAllSpectStats",
+            "getSpectStatsBySha256Verified",
+            "getSpectStatsByBiometricDrift",
+            "insertSpectStat",
+            "updateSpectSha256Status",
+            "deleteSpectStatById",
+            "clearAllSpectStats",
+            "getSpectCount",
+            "getAllSpectRoomRecords",
+            "getSpectRoomRecordsByShaStatus"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectDatabase_Impl.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 347,
+          "bytes": 23803,
+          "sha256": "a05e8310be6ee8217b68a99f632eaa9bea96eee4eb53a299c72a9c5bec701810",
+          "symbols": [
+            "SpectDatabase_Impl",
+            "createOpenDelegate",
+            "createAllTables",
+            "dropAllTables",
+            "onCreate",
+            "onOpen",
+            "onPreMigrate",
+            "onPostMigrate",
+            "onValidateSchema",
+            "createInvalidationTracker",
+            "clearAllTables",
+            "getRequiredTypeConverterClasses"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectDatabase.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 50,
+          "bytes": 1438,
+          "sha256": "ffc12fe9eebfdb2d616dba537627ec3a6b59d9e58c265c6d91c84267555c4330",
+          "symbols": [
+            "for",
+            "SpectDatabase",
+            "spectDao",
+            "spectRoomDao",
+            "getInstance"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectEntities.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 140,
+          "bytes": 4781,
+          "sha256": "7597a63ac17db13c3ded6102750aa57c394dfed9bec035666b27ebf6db222d2b",
+          "symbols": [
+            "SpectStatEntity",
+            "SpectRoomEntity",
+            "ScriptVerificationEntity",
+            "UnicriticVerdictEntity",
+            "UnicriticDriftLogEntity"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectRepository.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 213,
+          "bytes": 8604,
+          "sha256": "70ab26184bdc6ba1b966ea63e868dc2c077eca6edb2aae393e88814082bd7a74",
+          "symbols": [
+            "SpectRepository",
+            "getSpectStatsBySha256Verified",
+            "insertSpectStat",
+            "deleteSpectStat",
+            "deleteSpectRoomRecord",
+            "clearSpectStats",
+            "insertVerification",
+            "clearVerifications",
+            "insertUnicriticVerdict",
+            "deleteUnicriticVerdict",
+            "clearUnicriticVerdicts",
+            "insertUnicriticDriftLog"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/SpectRoomDao_Impl.kt",
+          "role": "backend-spect-data-repository",
+          "lines": 986,
+          "bytes": 51180,
+          "sha256": "1cee7628d729d191b4aebf937ab898e8698fb68837868ec8c4d7f27a520dfd85",
+          "symbols": [
+            "SpectRoomDao_Impl",
+            "createQuery",
+            "bind",
+            "insertSpectStat",
+            "insertSpectRoomRecord",
+            "insertVerification",
+            "insertUnicriticVerdict",
+            "insertUnicriticDriftLog",
+            "insertBiometricVerdictAndDriftLog",
+            "getAllSpectStats",
+            "getSpectStatsBySha256Verified",
+            "getSpectStatsByBiometricDrift"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/AtlasKnowabilityAndOdmService.kt",
+          "role": "backend-governance-service",
+          "lines": 705,
+          "bytes": 34000,
+          "sha256": "4a166ef6fb39f0c254440c73a57e534851e63653d20d8d030ec24cb69911f890",
+          "symbols": [
+            "OdmDomainId",
+            "SevenBandFftStructure",
+            "asList",
+            "CenterFileLineNode",
+            "IntakeCantJumpMode",
+            "SonicSoundSwapMode",
+            "OdmAlignmentTarget",
+            "AtlasKnowabilityAndOdmState",
+            "AtlasKnowabilityAndOdmEngine",
+            "enforceRegister0x200F",
+            "computeSevenBandFft",
+            "executeGuardedOdmCommand"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/EmergencyReloadRepositoryService.kt",
+          "role": "backend-governance-service",
+          "lines": 328,
+          "bytes": 14660,
+          "sha256": "b6d3bc96e876d0142b447460023b40a2ed128c92412d280b3aae507f5d566ca3",
+          "symbols": [
+            "SignalLossDetectionResult",
+            "EmergencyReloadExecutionBundle",
+            "EmergencySelfDependencyReloadTrigger",
+            "detectSignalLossVector",
+            "verifyMerkleMeshIntegrity",
+            "executeOneTapOrAutoReload",
+            "EmergencyReloadRepositoryService",
+            "persistEmergencyReloadAuditToRoom"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/GlobalVsPersonalDeployService.kt",
+          "role": "backend-governance-service",
+          "lines": 402,
+          "bytes": 19343,
+          "sha256": "53b8560ce1ba34f65fe6bc81942aaa34ffa9c1536fe67dcba3d2edae901ebce5",
+          "symbols": [
+            "DeployTierMode",
+            "CorporateDecayMetrics",
+            "OwnDevLogicStateNode",
+            "WhitepaperComparisonRow",
+            "UnifiedDeployWhitepaperState",
+            "GlobalVsPersonalDeployEngine",
+            "computeSha256Hex",
+            "evaluateCorporateDecay",
+            "buildDefaultOwnDevLogicNodes",
+            "buildWhitepaperComparisonRows",
+            "evaluateUnifiedState",
+            "buildRefinedWhitepaperCodexEntry"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/LocalOnlyPathsInterconnectService.kt",
+          "role": "backend-governance-service",
+          "lines": 232,
+          "bytes": 10513,
+          "sha256": "33a96db868730b4e8e93c493c076bc305fade6a4c1b2012c1118a781c5c638a4",
+          "symbols": [
+            "LocalEndpointCategory",
+            "LocalInterconnectNode",
+            "ServerlessLocalDeployState",
+            "LocalOnlyPathsInterconnectEngine",
+            "buildDefaultNodes",
+            "isPathStrictlyLocal",
+            "computeHopSha256",
+            "evaluateDeployGate",
+            "buildServerlessDeployManifestScript",
+            "sha256Hex"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/ModularStackAndLicensingService.kt",
+          "role": "backend-governance-service",
+          "lines": 1566,
+          "bytes": 95980,
+          "sha256": "567e634aad0a74d2d9dd7e184f602228bb865b7e1805d12d8c0bed3a0251d5b0",
+          "symbols": [
+            "EnvComparisonCategoryFilter",
+            "DeployTargetDeviceMode",
+            "MetallurgiaSteelAlloyPreset",
+            "WwwhOperationalMatrixRow",
+            "UniversalAxiomSpec",
+            "IxoForensicTensorAxis",
+            "IcCamouflageBenchmarkRow",
+            "SilentToSelfCertHowStep",
+            "SpaceshipNasaTerminalSectorGate",
+            "DenseCompactToAntiposRow",
+            "QssuRegisterSpec",
+            "QssuMacroComponentSlaSpec"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/NetworkPolicy.kt",
+          "role": "backend-governance-service",
+          "lines": 39,
+          "bytes": 1525,
+          "sha256": "58f9760b7876eb8e4cf092a409a02ac472890e3b3c3fc38561892c432476bbca",
+          "symbols": [
+            "NetProfile",
+            "parse",
+            "NetworkPolicy",
+            "current",
+            "isAllowed",
+            "isLoopbackOrPrivate"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/ProtocolOIntegrityCoreService.kt",
+          "role": "backend-governance-service",
+          "lines": 1269,
+          "bytes": 55223,
+          "sha256": "92746d9bce8d0cf9b146487ad8b1f6f9db1d75cca16afcc59077a765a850c409",
+          "symbols": [
+            "ProtocolOEngineProvider",
+            "ProtocolOFunctionId",
+            "NetworkProbePreset",
+            "AudiusTrackTelemetry",
+            "ProtocolOVolatileCertificate",
+            "DeterministicUpgradeNode",
+            "RelayVectorHopSlice",
+            "EmergencySelfDependencyReloadPack",
+            "ProtocolOWireEvent",
+            "OpenSublayerGate",
+            "CloseSublayerGate",
+            "CommitVolatileGateKey"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/ShieldLowstackPolicy.kt",
+          "role": "backend-governance-service",
+          "lines": 101,
+          "bytes": 3450,
+          "sha256": "55b10414e82c058c63ded7d383107d7c2b528d46edfeb5ee3471002f8a256da9",
+          "symbols": [
+            "ShieldPlane",
+            "ShieldDualSecurityInput",
+            "ShieldDualSecurityVerdict",
+            "ShieldLowstackPolicy",
+            "isLocalPathSecured",
+            "isOnlineUrlSecured",
+            "findForbiddenIntentKeys",
+            "evaluateDualSecured"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/SpectRoomSensorPathService.kt",
+          "role": "backend-governance-service",
+          "lines": 301,
+          "bytes": 14174,
+          "sha256": "bbd95652d4b4ac31d9772f5f7dfd623cf8bdeb314efa4ec3207ee9e814c800fa",
+          "symbols": [
+            "SpectSensorPathId",
+            "SpectSensorPathNodeState",
+            "SpectRoomSensorDashboardState",
+            "SpectRoomSensorPathEngine",
+            "buildInitialDashboardState",
+            "stepSensorDashboard",
+            "sha256Hex"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/TripartiteAuthorityGate.kt",
+          "role": "backend-governance-service",
+          "lines": 245,
+          "bytes": 9089,
+          "sha256": "8c28659f6cc8fd26da0967a3ee5c0ffc743c4baee13d633bd3bc6e9546b501e8",
+          "symbols": [
+            "AuthorityTier",
+            "PipelineStage",
+            "TripartiteGateAction",
+            "TripartiteGateInput",
+            "TripartiteGateResult",
+            "IntercyclePhase",
+            "IntercycleProbeOutcome",
+            "DeepIntercycleResult",
+            "TripartiteAuthorityGate",
+            "runFourPhaseIntercycle",
+            "evaluate",
+            "resolvePrecedence"
+          ]
+        }
+      ]
+    },
+    "eegSignalProcessing": {
+      "endpoints": [
+        "GET /api/eeg/frame",
+        "GET /api/eeg/check-bands",
+        "GET /api/eeg/hint"
+      ],
+      "moduleCount": 8,
+      "modules": [
+        {
+          "path": "app/src/main/java/com/example/sensor/BiometricSensorEngine.kt",
+          "role": "eeg-ble-imu-sensor-engine",
+          "lines": 191,
+          "bytes": 7057,
+          "sha256": "05798756bd202fe675dd165fdb787e60ccf1abb10b44cc5ef6a307eb7a6978ab",
+          "symbols": [
+            "HardwareTelemetry",
+            "BiometricSensorEngine",
+            "startSensors",
+            "stopSensors",
+            "onSensorChanged",
+            "onAccuracyChanged",
+            "hasBlePermissions",
+            "onScanResult",
+            "onScanFailed",
+            "toggleBleNeuroScan",
+            "stopBleScan"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/shader/AxiomGlRenderer.kt",
+          "role": "eeg-glsl-shader-pipeline",
+          "lines": 212,
+          "bytes": 8559,
+          "sha256": "0926ef86a10f5b3d551386ad8c2fb8b3c443dcd202c6d44208ccd1901e332b2d",
+          "symbols": [
+            "AxiomGlRenderer",
+            "UniformLocs",
+            "onSurfaceCreated",
+            "onSurfaceChanged",
+            "onDrawFrame",
+            "compileAllPrograms",
+            "createProgramWithSelfHeal",
+            "compileShader"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/shader/AxiomShaders.kt",
+          "role": "eeg-glsl-shader-pipeline",
+          "lines": 388,
+          "bytes": 16186,
+          "sha256": "0bbf38335b35f7c6f1a77db4bbbfb634f1b497e16165188c4500d32f1e05389f",
+          "symbols": [
+            "AxiomShaders",
+            "getSourceForPreset"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/model/AxiomModels.kt",
+          "role": "eeg-domain-models",
+          "lines": 588,
+          "bytes": 26453,
+          "sha256": "ab23500821a2562e6c1224a721b6f2f64b339d785bbc05f82db8afb74fd68603",
+          "symbols": [
+            "HudTab",
+            "UnicriticVerdictLevel",
+            "CriticAxis",
+            "UnicriticFinding",
+            "RemediationActionSummary",
+            "UnicriticLiveEvaluation",
+            "ShaderPreset",
+            "RgbCognitiveMode",
+            "ContractPhase",
+            "AsIfTunnelState",
+            "OsaMatrixCell",
+            "EegBandState"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/data/MockBiometricRepository.kt",
+          "role": "eeg-biometric-stream-synthesizer",
+          "lines": 193,
+          "bytes": 7827,
+          "sha256": "df72669034bf5df0cdf928fafd9c3816a931829cd3a14f812cb8e4bf8eae7bd8",
+          "symbols": [
+            "MockEegStreamPacket",
+            "MockBiometricRepository",
+            "setStreamingEnabled",
+            "setTargetMode",
+            "triggerSynapticBurst",
+            "observeEegStream",
+            "nextStepPacket",
+            "samplePacket"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/AsCoreRgbBiometricStreamService.kt",
+          "role": "eeg-dsp-band-processor",
+          "lines": 446,
+          "bytes": 18570,
+          "sha256": "2bfa0c1a9818511a714562f1d52b3e42e913a07cd64d2bae22c77d91727cb453",
+          "symbols": [
+            "AsCoreStreamProfile",
+            "AsCoreRgbBiometricFrame",
+            "AsCoreRgbBiometricStreamService",
+            "setStreamActive",
+            "selectProfile",
+            "setCadenceHz",
+            "setAutoDriveBlockMind",
+            "setChannelGains",
+            "getChannelGains",
+            "injectChromaticPulse",
+            "stepFrame",
+            "observeRealtimeStream"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/PressureBandChecks.kt",
+          "role": "eeg-dsp-band-processor",
+          "lines": 52,
+          "bytes": 1894,
+          "sha256": "cf4f906dc2bc0cbf4185c5f7cec254fd2887aa2f82cdd94a8071c4908499eb1f",
+          "symbols": [
+            "PressureBandCorrection",
+            "PressureCheckResult",
+            "PressureBandChecks",
+            "checkEegBands",
+            "checkMagPressure",
+            "check"
+          ]
+        },
+        {
+          "path": "app/src/main/java/com/example/service/UnicirclePressureHintLookup.kt",
+          "role": "eeg-dsp-band-processor",
+          "lines": 31,
+          "bytes": 955,
+          "sha256": "27804a82cd8c2bc55d09befd81ba762575bd7b5b692c54a3f932023150934205",
+          "symbols": [
+            "PressureHintLookupResult",
+            "Found",
+            "Unknown",
+            "UnicirclePressureHintLookup",
+            "lookup"
+          ]
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "bundleFile": "l-eeg-personal-release-bundle.cjs",
+    "bundleBytes": 154449,
+    "bundleSha256": "3b90a8a296ee53d5f7faae3f1a1418747c2c96e662f1d7aefd74079da5814cf5"
+  }
+}
