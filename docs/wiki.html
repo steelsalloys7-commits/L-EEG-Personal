@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>L-EEG-Personal — Shield-Lowstack, Tripartite Authority &amp; Local Services Wiki</title>
+<style>
+  :root { color-scheme: dark light; --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --card:#161b22; --accent:#58a6ff; }
+  @media (prefers-color-scheme: light) { :root { --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --card:#f6f8fa; --accent:#0969da; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, sans-serif; }
+  .layout { display:flex; max-width:1100px; margin:0 auto; }
+  nav { position:sticky; top:0; align-self:flex-start; width:230px; padding:1.5rem 1rem; font-size:.9rem; }
+  nav a { display:block; color:var(--muted); text-decoration:none; padding:.2rem 0; }
+  nav a:hover { color:var(--accent); }
+  main { flex:1; padding:1.5rem 1.5rem 4rem; min-width:0; }
+  h1 { font-size:1.7rem; } h2 { margin-top:2.5rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+  code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:0 .3em; font:.85em ui-monospace, Menlo, Consolas, monospace; word-break:break-word; }
+  table { border-collapse:collapse; width:100%; margin:1rem 0; display:block; overflow-x:auto; }
+  th, td { border:1px solid var(--line); padding:.4rem .7rem; text-align:left; vertical-align:top; }
+  th { background:var(--card); }
+  .note { border-left:4px solid var(--accent); background:var(--card); padding:.6rem 1rem; margin:1rem 0; }
+  .status-pass { color:#3fb950; } .status-blocked { color:#d29922; }
+  @media print { nav { display:none; } .layout { display:block; max-width:none; } main { padding:0; } table { display:table; font-size:.8rem; } h2 { break-after:avoid; } tr { break-inside:avoid; } }
+  @media (max-width:760px) { .layout { display:block; } nav { position:static; width:auto; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Contents">
+  <strong>Contents</strong>
+  <a href="#tripartite">1. Tripartite Authority Gate</a>
+  <a href="#shield">2. Shield-Lowstack Policy</a>
+  <a href="#unicircle">3. Unicircle &amp; Link Index</a>
+  <a href="#services">4. Local ODM Services</a>
+  <a href="#android">5. Android &amp; Build Notes</a>
+  <a href="#parity">6. SHA-256 Parity Manifest</a>
+</nav>
+<main>
+<h1>L-EEG-Personal Wiki</h1>
+<p>Architecture reference for the Shield-Lowstack policy, the Tripartite Authority Gate, and the local ODM service. Fully offline: this page loads no scripts, fonts or network resources.</p>
+
+<h2 id="tripartite">1. Structural Framework &amp; Hierarchical Authority (<code>Ω &gt; Δ &gt; ◈</code>)</h2>
+<p><code>app/src/main/java/com/example/service/TripartiteAuthorityGate.kt</code> implements deterministic precedence and fail-closed gating across three authority tiers.</p>
+<table>
+<thead><tr><th>Tier</th><th>Symbol</th><th>Domain</th><th>Principles</th><th>Precedence</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>Ω</code></td><td>Moral Standard</td><td>Human dignity, informed consent, truth-preservation, identity sovereignty</td><td>Highest (<code>resolvePrecedence</code>, <code>evaluate</code>)</td></tr>
+<tr><td>2</td><td><code>Δ</code></td><td>Press / Media</td><td>Semantic integrity, anti-stigma, patient voice protection</td><td>Secondary (overrides <code>◈</code>, bounded by <code>Ω</code>)</td></tr>
+<tr><td>3</td><td><code>◈</code></td><td>Government / Institutional</td><td>Chronological audit, chain-of-custody, forensic accountability</td><td>Tertiary (bounded by <code>Ω</code> and <code>Δ</code>)</td></tr>
+</tbody></table>
+
+<h3>4-Phase Intercycle (<code>runFourPhaseIntercycle()</code>)</h3>
+<ol>
+<li><strong>THESIS</strong> — establishes <code>Ω &gt; Δ &gt; ◈</code> as the invariant order.</li>
+<li><strong>ELENCHUS</strong> — three ordered questions:
+  <ul>
+  <li><code>Q1 (Ω)</code>: informed consent, dignity, <code>RULE_001</code> (<code>INPUT_B</code> present), no <code>emotions-blockstate-invalid</code>.</li>
+  <li><code>Q2 (Δ)</code>: framing preserves patient voice without stigma.</li>
+  <li><code>Q3 (◈)</code>: record chain-of-custody and chronological consistency.</li>
+  </ul></li>
+<li><strong>ANTITHESIS</strong> — on contradiction: <code>Ω</code> prevails when involved; <code>Δ</code> prevails on meaning over <code>◈</code> (which is kept as an annotated record); if only <code>◈</code> fails it is isolated for audit without fabricating a <code>Δ</code> override.</li>
+<li><strong>SYNTHESIS</strong>:
+  <ul>
+  <li><code>staticVetoActive = true</code> → <code>FORCE_DENY</code> at <code>PipelineStage.DEFENSE</code>; <code>LOOP_CYCLE</code> cannot bypass it.</li>
+  <li><code>humanCheckApproved = false</code> → <code>FORCE_DENY</code> at <code>DEFENSE</code> (fail closed).</li>
+  <li>Contradiction recovery → <code>REROUTE_TO_FLUID</code> up to <code>MAX_LOOP_CYCLES = 2</code>, then <code>FORCE_DENY</code>.</li>
+  <li>Clean pass → <code>ALLOW_SIGN</code> at <code>PipelineStage.ANALYTICAL_SIGN</code>.</li>
+  </ul></li>
+</ol>
+
+<h2 id="shield">2. Dual-Secured Shield-Lowstack Policy</h2>
+<p><code>ShieldLowstackPolicy.kt</code> coordinates three security planes together with the gate.</p>
+<ol>
+<li><strong>Local path plane</strong> (<code>isLocalPathSecured</code>): rejects empty strings and <code>..</code>; delegates to <code>LocalOnlyPathsInterconnectService.isPathStrictlyLocal()</code>, which blocks <code>http://</code>, <code>https://</code>, <code>ws://</code>, <code>wss://</code>, <code>ftp://</code>, <code>s3://</code>, <code>gs://</code> and permits local paths (<code>/sdcard/</code>, <code>/data/</code>, <code>sqlite:///</code>, <code>file:///</code>, <code>127.0.0.1</code>).</li>
+<li><strong>Optional online egress plane</strong> (<code>isOnlineUrlSecured</code>): air-gapped by default (<code>allowOnlineEgress = false</code>). When enabled it requires <code>https://</code>, no userinfo credentials, and the allowlisted host <code>discoveryprovider.audius.co</code>. <code>executeAudiusKeyless()</code> falls back to deterministic offline synthesis on error or when egress is disabled — that fallback is <em>simulated output, not network data</em>.</li>
+<li><strong>Inbound intent plane</strong> (<code>MainActivity.configureOfflineZeroSecretIntentGuard</code>, <code>onNewIntent</code>): strips known secret keys and any key containing <code>api_key</code>, <code>apikey</code>, <code>secret</code>, <code>token</code>, <code>password</code>, <code>auth_header</code> or <code>bearer</code>; clears <code>app_check_debug</code> preferences and <code>firebase.appcheck.debug.secret</code>.</li>
+</ol>
+<div class="note"><code>evaluateDualSecured</code> allows only when <code>localPathAllowed &amp;&amp; onlineOk &amp;&amp; forbiddenKeys.isEmpty() &amp;&amp; gateAllowed</code>.</div>
+
+<h2 id="unicircle">3. Unicircle Lookup &amp; Local Link Index</h2>
+<ul>
+<li><strong>Symbolic lookup</strong> (<code>UnicirclePressureHintLookup</code>): maps <code>1++</code> locally without changing <code>magPressure</code> or making network/Bluetooth calls. Unknown symbols return an explicit no-hint result. <code>UnicirclePressureHintLookupTest</code> checks parity with <code>pressureHintCatalog</code> in the bundled profiler.</li>
+<li><strong>Link index</strong> (<code>app/src/main/assets/local-link-index.js</code>): records observed links (including via <code>MutationObserver</code>) in <code>localStorage</code> key <code>local-link-index-v1</code>, capped at 200 entries. <code>blob:</code> downloads keep only <code>{kind:"download", filename}</code>. Durable links allow only <code>http:</code>, <code>https:</code> or <code>file:///android_asset/</code> without credentials. Nothing recorded is ever fetched.</li>
+<li><strong>Profiler WebView</strong>: loads only the bundled asset; file, content and network access are disabled and navigation away from the asset is blocked.</li>
+</ul>
+
+<h2 id="services">4. Local ODM Services</h2>
+<p>Default endpoint: <code>http://127.0.0.1:8420</code> (<code>ODM_PORT</code>, loopback only; a non-loopback <code>ODM_HOST</code> is refused unless <code>ODM_ALLOW_LAN=1</code>).</p>
+<table>
+<thead><tr><th>Component</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/health</code></td><td>Real checks: static root readable, ODM gate and preflight report status. <code>200 ok</code> / <code>503 unhealthy</code>.</td></tr>
+<tr><td><code>GET /api/state[?q=]</code></td><td>Validated contents of <code>.odm_runtime</code> (<code>gate_status</code> = <code>ON|OFF</code>, report schema <code>STEELS-ODM-TOPOLOGY-v1</code>). <code>503</code> with a reason if missing/invalid; nothing is fabricated. <code>q</code> ≤ 200 printable chars.</td></tr>
+<tr><td><code>odm_stack_ctl.sh</code></td><td><code>STATUS|ON|OFF|PREFLIGHT|TEST|RUN &lt;cmd&gt;</code>. <code>RUN</code> needs gate <code>ON</code> (exit 3 otherwise) and an allowlisted command. Outside Termux the wrapper reports <code>mode: desktop_simulator, executed: false</code>.</td></tr>
+<tr><td><code>scripts/deploy_termux_proot.sh</code></td><td><code>start|stop|status|env</code>; detects Termux vs proot; reports ready only after <code>/api/health</code> answers.</td></tr>
+<tr><td><code>scripts/verify_and_package.sh</code></td><td>Shell/JS syntax, <code>node --test tests/</code>, offline asset integrity, manifest policy; <code>--android</code> adds Gradle unit tests.</td></tr>
+</tbody></table>
+<div class="note">The app declares no <code>INTERNET</code> permission, so loopback and cloud presets in <code>NetworkProbePreset</code> cannot reach the network from the APK until networking is added deliberately. <code>public/assets/aistudio/*</code> are exported reference snapshots, not deployable components.</div>
+
+<h2 id="android">5. Non-Rooted Android &amp; Build Notes</h2>
+<ul>
+<li>No <code>su</code>, Magisk or root escalation in <code>app/src/main/</code>, <code>scripts/</code> or <code>fixsnake-v2.sh</code>; Termux install uses the standard <code>termux-am</code> URI handoff.</li>
+<li>Baseline: <code>compileSdk 36</code> (minor 1), <code>targetSdk 36</code>, <code>minSdk 24</code>, Gradle 9.3.1, AGP 9.1.1, JDK 17+.</li>
+<li>Kotlin unit tests need an installed Android SDK (<code>ANDROID_SDK_ROOT</code>, API 36). Build: <code>bash scripts/build_install.sh --tests</code>.</li>
+<li><span class="status-blocked">BLOCKED</span> in the authoring sandbox: Gradle/Kotlin compile, unit tests, lint, APK build and device test (Google Maven and SDK hosts unreachable). <span class="status-pass">PASS</span>: <code>scripts/verify_and_package.sh</code> (non-Android checks).</li>
+</ul>
+
+<h2 id="parity">6. SHA-256 Parity Manifest (verified at <code>02d7c32</code>)</h2>
+<table>
+<thead><tr><th>File</th><th>SHA-256</th></tr></thead>
+<tbody>
+<tr><td><code>app/src/main/java/com/example/service/TripartiteAuthorityGate.kt</code></td><td><code>8c28659f6cc8fd26da0967a3ee5c0ffc743c4baee13d633bd3bc6e9546b501e8</code></td></tr>
+<tr><td><code>app/src/main/java/com/example/service/ShieldLowstackPolicy.kt</code></td><td><code>898a03f11cb7ebdf36bbac660408f7c3a6923ef1d90e3a1307aa1a3152c1658f</code></td></tr>
+<tr><td><code>app/src/main/assets/local-link-index.js</code></td><td><code>dbdd068e3b879b0fb40c658a2fb2811067dc9a5d5026ebc57aba1da6fe69b81d</code></td></tr>
+<tr><td><code>app/src/main/assets/webgl_stress_tester_glsl_profiler_time_c9677a6f.html</code></td><td><code>3c93059e19e582b3024c201dcadf2377bccf028187072937efbd75fc1378192c</code></td></tr>
+<tr><td><code>app/src/test/java/com/example/TripartiteAuthorityGateTest.kt</code></td><td><code>75d4b412dd5abf9f00e0a3d5d2dfee87408601c6c7c0b9f68ce59269e5fb550c</code></td></tr>
+<tr><td><code>app/src/test/java/com/example/ShieldLowstackPolicyTest.kt</code></td><td><code>0de5391b6f73fb6cb3d4c8934c0d6811b132a2bd9c4cbd93d7776877a15c38fb</code></td></tr>
+<tr><td><code>app/src/test/java/com/example/UnicirclePressureHintLookupTest.kt</code></td><td><code>295f06d49b51fdd255b7a0a63cb45510829b139c71b048c26271596f38321ce3</code></td></tr>
+</tbody></table>
+</main>
+</div>
+</body>
+</html>
