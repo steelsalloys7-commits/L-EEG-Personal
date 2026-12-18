@@ -1882,8 +1882,8 @@ if [[ "$remote_url" =~ ^[a-zA-Z][a-zA-Z0-9+.-]*://[^/@]+@ ]]; then
 fi
 
 while read -r local_ref local_sha remote_ref _remote_sha; do
-  [[ -z "${local_ref:-}" ]] && continue
-  [[ "$local_sha" =~ ^0+$ ]] && continue
+  if [[ -z "${local_ref:-}" ]]; then continue; fi
+  if [[ "$local_sha" =~ ^0+$ ]]; then continue; fi
 
   if [[ "$remote_ref" == refs/tags/v* ]]; then
     obj_type="$(git cat-file -t "$local_sha" 2>/dev/null || true)"
@@ -2019,7 +2019,9 @@ EOF
 )"
 
 TAG_FLAGS=(-a "$RELEASE_TAG" "$RELEASE_COMMIT" -m "$TAG_ANNOTATION")
-(( FORCE_TAG )) && TAG_FLAGS=(-f "${TAG_FLAGS[@]}")
+if (( FORCE_TAG )); then
+  TAG_FLAGS=(-f "${TAG_FLAGS[@]}")
+fi
 
 GIT_COMMITTER_NAME="$GIT_COMMITTER_NAME_EFF" \
 GIT_COMMITTER_EMAIL="$GIT_COMMITTER_EMAIL_EFF" \
@@ -2034,7 +2036,9 @@ if (( NO_PUSH )); then
   info "Dry-run / --no-push enabled: skipping remote network push of refs/tags/${RELEASE_TAG}."
 else
   PUSH_ARGS=(--atomic "$REMOTE_NAME" "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}")
-  (( FORCE_TAG )) && PUSH_ARGS=(--force "${PUSH_ARGS[@]}")
+  if (( FORCE_TAG )); then
+    PUSH_ARGS=(--force "${PUSH_ARGS[@]}")
+  fi
   info "Pushing compiled release tag refs/tags/${RELEASE_TAG} -> ${REMOTE_NAME} (${REMOTE_URL})..."
   git push "${PUSH_ARGS[@]}" || fail "Atomic git push of tag '${RELEASE_TAG}' failed"
   info "Successfully pushed compiled release tag '${RELEASE_TAG}' to '${REMOTE_NAME}'."

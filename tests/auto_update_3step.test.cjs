@@ -70,8 +70,8 @@ function createTwoCloneUpdateFixture() {
 
   execFileSync('git', ['-C', seedRepo, 'config', 'user.name', 'Seed Builder']);
   execFileSync('git', ['-C', seedRepo, 'config', 'user.email', 'seed@local.invalid']);
-  execFileSync('git', ['-C', seedRepo, 'add', '.gitignore', 'scripts/ci_cd_deploy_release.sh', 'scripts/auto_update_3step.sh']);
-  execFileSync('git', ['-C', seedRepo, 'commit', '-m', 'chore: add 3-step auto-updater and release bundler'], {
+  execFileSync('git', ['-C', seedRepo, 'add', '-A']);
+  execFileSync('git', ['-C', seedRepo, 'commit', '--allow-empty', '-m', 'chore: add 3-step auto-updater and release bundler'], {
     stdio: 'ignore'
   });
   execFileSync('git', ['-C', seedRepo, 'remote', 'set-url', 'origin', bareRemote]);

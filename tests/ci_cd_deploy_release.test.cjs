@@ -51,8 +51,8 @@ function createIsolatedRepoFixture() {
 
   execFileSync('git', ['-C', workRepo, 'config', 'user.name', 'CI Test Runner']);
   execFileSync('git', ['-C', workRepo, 'config', 'user.email', 'ci-test@local.invalid']);
-  execFileSync('git', ['-C', workRepo, 'add', '.gitignore', 'scripts/ci_cd_deploy_release.sh']);
-  execFileSync('git', ['-C', workRepo, 'commit', '-m', 'test: stage ci_cd_deploy_release pipeline'], {
+  execFileSync('git', ['-C', workRepo, 'add', '-A']);
+  execFileSync('git', ['-C', workRepo, 'commit', '--allow-empty', '-m', 'test: stage ci_cd_deploy_release pipeline'], {
     stdio: 'ignore'
   });
   execFileSync('git', ['-C', workRepo, 'remote', 'set-url', 'origin', bareRemote]);
