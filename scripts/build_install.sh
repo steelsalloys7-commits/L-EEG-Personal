@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 VARIANT="debug"
+FLAVOR="offline"
 INSTALL_TARGET="none"
 DEVICE_SERIAL=""
 OFFLINE=0
@@ -17,6 +18,7 @@ Build and optionally install the Android app after resolving its Gradle dependen
 
 Options:
   --variant debug|release   APK build type (default: debug)
+  --flavor offline|lan|online  Network profile (default: offline; only lan/online request INTERNET)
   --install adb|termux      Install with adb, or hand off to Android's installer in Termux
   --device SERIAL           Select an adb device (requires --install adb)
   --offline                 Forbid Gradle dependency downloads
@@ -81,6 +83,11 @@ while (($#)); do
       VARIANT="$2"
       shift 2
       ;;
+    --flavor)
+      (($# >= 2)) || fail "--flavor requires offline, lan or online"
+      FLAVOR="$2"
+      shift 2
+      ;;
     --install)
       (($# >= 2)) || fail "--install requires adb or termux"
       INSTALL_TARGET="$2"
@@ -124,6 +131,7 @@ touch "$LOG_FILE" || {
 log_event "runner" "started" "variant=$VARIANT install=$INSTALL_TARGET"
 
 [[ "$VARIANT" == "debug" || "$VARIANT" == "release" ]] || fail "Unsupported variant: $VARIANT"
+[[ "$FLAVOR" == "offline" || "$FLAVOR" == "lan" || "$FLAVOR" == "online" ]] || fail "Unsupported flavor: $FLAVOR"
 [[ "$INSTALL_TARGET" == "none" || "$INSTALL_TARGET" == "adb" || "$INSTALL_TARGET" == "termux" ]] ||
   fail "Unsupported install target: $INSTALL_TARGET"
 [[ -z "$DEVICE_SERIAL" || "$INSTALL_TARGET" == "adb" ]] ||
@@ -184,7 +192,7 @@ elif [[ "$CHECK_ONLY" == "0" && ! -f "$ROOT_DIR/debug.keystore" ]]; then
     -dname "CN=Android Debug,O=Android,C=US"
 fi
 
-CONFIGURATION="${VARIANT}RuntimeClasspath"
+CONFIGURATION="${FLAVOR}${VARIANT^}RuntimeClasspath"
 printf '[build-install] Resolving app dependencies (%s)...\n' "$CONFIGURATION"
 run_step "dependency_resolution" "${GRADLE[@]}" "${GRADLE_ARGS[@]}" \
   :app:dependencies "--configuration=$CONFIGURATION"
@@ -198,18 +206,18 @@ fi
 
 if ((RUN_TESTS)); then
   printf '[build-install] Running app unit tests...\n'
-  run_step "unit_tests" "${GRADLE[@]}" "${GRADLE_ARGS[@]}" :app:testDebugUnitTest
+  run_step "unit_tests" "${GRADLE[@]}" "${GRADLE_ARGS[@]}" ":app:test${FLAVOR^}DebugUnitTest"
 fi
 
 case "$VARIANT" in
   debug) TASK_VARIANT="Debug" ;;
   release) TASK_VARIANT="Release" ;;
 esac
-TASK=":app:assemble$TASK_VARIANT"
+TASK=":app:assemble${FLAVOR^}$TASK_VARIANT"
 printf '[build-install] Building %s APK...\n' "$VARIANT"
 run_step "apk_build" "${GRADLE[@]}" "${GRADLE_ARGS[@]}" "$TASK"
 
-APK_DIR="$ROOT_DIR/app/build/outputs/apk/$VARIANT"
+APK_DIR="$ROOT_DIR/app/build/outputs/apk/$FLAVOR/$VARIANT"
 [[ -d "$APK_DIR" ]] || fail "Gradle completed but APK output directory is missing: $APK_DIR"
 
 APK_ARTIFACTS=()
@@ -250,6 +258,34 @@ for apk in "${APK_ARTIFACTS[@]}"; do
   fi
   log_event "apk_fingerprint" "recorded" "apk=$(basename "$apk") sha256=$(apk_sha256 "$apk") signer_sha256=$signer_sha256"
 done
+
+find_aapt2() {
+  command -v aapt2 2>/dev/null && return
+  find "$SDK_ROOT/build-tools" -type f -name aapt2 2>/dev/null | sort | tail -n 1
+}
+AAPT2="$(find_aapt2 || true)"
+[[ -n "$AAPT2" && -x "$AAPT2" ]] || fail "aapt2 (Android build-tools) is required to verify APK permissions."
+for apk in "${APK_ARTIFACTS[@]}"; do
+  perms="$("$AAPT2" dump permissions "$apk" 2>&1)" || fail "Could not read permissions of $(basename "$apk")."
+  has_inet=0
+  grep -q 'android.permission.INTERNET' <<< "$perms" && has_inet=1
+  if [[ "$FLAVOR" == "offline" && $has_inet -eq 1 ]]; then fail "offline APK must not request INTERNET: $(basename "$apk")"; fi
+  if [[ "$FLAVOR" != "offline" && $has_inet -eq 0 ]]; then fail "$FLAVOR APK is missing INTERNET: $(basename "$apk")"; fi
+  log_event "permission_check" "passed" "apk=$(basename "$apk") flavor=$FLAVOR internet=$has_inet"
+done
+printf '[build-install] Permission profile verified for flavor %s.\n' "$FLAVOR"
+
+check_device_allowed() {
+  local serial="$1" sdk
+  sdk="$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')"
+  [[ "$sdk" =~ ^[0-9]+$ ]] && ((sdk >= 24)) || fail "Device $serial reports SDK '$sdk'; this app requires API 24+."
+  if [[ -n "${LEEG_ALLOWED_SERIALS:-}" ]]; then
+    case ",${LEEG_ALLOWED_SERIALS}," in
+      *",${serial},"*) ;;
+      *) fail "Device $serial is not in LEEG_ALLOWED_SERIALS; refusing to install." ;;
+    esac
+  fi
+}
 
 select_apk() {
   local apk abi
@@ -298,6 +334,7 @@ case "$INSTALL_TARGET" in
     else
       DEVICE_SERIAL="${ONLINE_DEVICES[0]}"
     fi
+    check_device_allowed "$DEVICE_SERIAL"
     printf '[build-install] Installing on adb device %s...\n' "$DEVICE_SERIAL"
     run_step "adb_install" adb -s "$DEVICE_SERIAL" install -r -t "$APK_PATH"
     ;;

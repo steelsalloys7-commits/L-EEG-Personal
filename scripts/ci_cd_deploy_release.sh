@@ -193,23 +193,37 @@ for sh_file in scripts/*.sh odm_stack_ctl.sh overhaul_termux.sh fixsnake-v2.sh c
   bash -n "$sh_file" || fail "Bash syntax check failed: $sh_file"
 done
 node --check server.cjs || fail "Syntax check failed: server.cjs"
+[[ ! -f tg_bridge.cjs ]] || node --check tg_bridge.cjs || fail "Syntax check failed: tg_bridge.cjs"
 node --check app/src/main/assets/local-link-index.js || fail "Syntax check failed: local-link-index.js"
 
 if grep -q 'android.permission.INTERNET' app/src/main/AndroidManifest.xml || \
    grep -q 'usesCleartextTraffic="true"' app/src/main/AndroidManifest.xml; then
   fail "AndroidManifest.xml violates offline air-gap / cleartext policy"
 fi
+if [[ -f app/src/lan/AndroidManifest.xml || -f app/src/online/AndroidManifest.xml ]]; then
+  if [[ -e app/src/offline/AndroidManifest.xml ]] || \
+     ! grep -q 'android.permission.INTERNET' app/src/lan/AndroidManifest.xml || \
+     ! grep -q 'android.permission.INTERNET' app/src/online/AndroidManifest.xml || \
+     ! grep -q 'cleartextTrafficPermitted="false"' app/src/online/res/xml/network_security_config.xml; then
+    fail "Flavor AndroidManifest / network_security_config policy check failed"
+  fi
+fi
 
 node tests/asset_integrity.cjs >/dev/null || fail "Offline Android WebView asset integrity failed"
 env -u NODE_TEST_CONTEXT node --test tests/server.test.cjs >/dev/null || fail "Backend server.test.cjs suite failed"
+[[ ! -f tests/tg_bridge.test.cjs ]] || env -u NODE_TEST_CONTEXT node --test tests/tg_bridge.test.cjs >/dev/null || fail "Backend tg_bridge.test.cjs suite failed"
 
 # Zero-Secret Tracked Tree Scan (ISA_02 / ShieldLowstackPolicy)
 TRACKED_FORBIDDEN="$(git ls-files | grep -E '(^|/)\.env$|(^|/).*\.(jks|keystore|pem|p12|pfx)$|(^|/)\.odm_runtime/' || true)"
 [[ -z "$TRACKED_FORBIDDEN" ]] || fail "Tracked secret/runtime files detected in Git index: $TRACKED_FORBIDDEN"
 
 if (( WITH_ANDROID_TESTS )); then
-  info "Running Android unit tests (:app:testDebugUnitTest)..."
-  ./gradlew --console=plain :app:testDebugUnitTest || fail "Gradle unit tests failed"
+  ANDROID_UNIT_TASK=":app:testDebugUnitTest"
+  if grep -q 'create("offline")' app/build.gradle.kts 2>/dev/null; then
+    ANDROID_UNIT_TASK=":app:testOfflineDebugUnitTest"
+  fi
+  info "Running Android unit tests ($ANDROID_UNIT_TASK)..."
+  ./gradlew --console=plain "$ANDROID_UNIT_TASK" || fail "Gradle unit tests failed"
 fi
 info "Preflight checks passed."
 
@@ -360,6 +374,8 @@ const uiComposeModules = [
 
 // 2. Collect Backend Data Service module metadata
 const serverCjsSrc = fs.readFileSync(path.join(rootDir, 'server.cjs'), 'utf8');
+const tgBridgePath = path.join(rootDir, 'tg_bridge.cjs');
+const tgBridgeSrc = fs.existsSync(tgBridgePath) ? fs.readFileSync(tgBridgePath, 'utf8') : null;
 const odmCtlSrc = fs.readFileSync(path.join(rootDir, 'odm_stack_ctl.sh'), 'utf8');
 const backendServiceModules = [
   {
@@ -370,6 +386,14 @@ const backendServiceModules = [
     sha256: sha256Hex(serverCjsSrc),
     symbols: ['createServer', 'resolvePort', 'resolveHost', 'readGate', 'readReport']
   },
+  ...(tgBridgeSrc ? [{
+    path: 'tg_bridge.cjs',
+    role: 'backend-optional-telegram-bridge',
+    lines: tgBridgeSrc.split('\n').length,
+    bytes: Buffer.byteLength(tgBridgeSrc, 'utf8'),
+    sha256: sha256Hex(tgBridgeSrc),
+    symbols: ['startFromEnv', 'handleUpdate', 'parseAllowlist']
+  }] : []),
   {
     path: 'odm_stack_ctl.sh',
     role: 'backend-odm-topology-controller',

@@ -45,6 +45,10 @@ The provider-neutral container and host deploy/rollback requirements are documen
 
 The app declares no `INTERNET` permission, so `FREE_LOCAL_ODM_LOOPBACK` and the cloud presets in `NetworkProbePreset` cannot reach the network from the APK until networking is added deliberately. `public/assets/aistudio/*` are exported reference snapshots (the Gemini HTML is a saved chat page, the profiler copy there loads CDNs); only `app/src/main/assets/webgl_stress_tester_*.html` is bundled and offline.
 
+### Optional Telegram bot (off by default)
+
+Local-only remains the default. `server.cjs` starts `tg_bridge.cjs` only when `TG_ENABLE=1`, `TG_BOT_TOKEN` and a numeric, comma-separated `TG_ALLOWED_CHAT_IDS` are all set in the environment (never commit the token). It makes outbound HTTPS long-polling calls to `api.telegram.org`; no inbound port is opened. Messages from chats not on the allowlist are ignored. Commands are read-only: `/health` and `/status` (ODM gate and report state). Nothing from Telegram can run commands or flip the ODM gate. The Android app is unaffected and still has no `INTERNET` permission.
+
 ### Build, dependency check, and install
 
 Use `bash scripts/build_install.sh --check-only` to resolve app dependencies, `bash scripts/build_install.sh --tests` to test and build a debug APK, or add `--install adb` to install on one authorized device. It verifies all ABI/universal APKs share the same signer; private local stage events and public APK/signer fingerprints are stored in `build/logs/`, never signing secrets. In Termux, configure Java 17+, Gradle 9.3.1+, Android SDK API 36 and build-tools first; run `termux-setup-storage`, then use `bash scripts/build_install.sh --install termux` to hand the verified APK to Android's installer. A workstation-built APK can be handed off with `bash fixsnake-v2.sh /path/to/verified.apk`. Release builds require `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` from the environment. See [`README.MD`](./README.MD#6-android-dependency-check-apk-build-and-install) for full steps.

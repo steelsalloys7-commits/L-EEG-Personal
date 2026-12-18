@@ -225,7 +225,7 @@ function createServer(options = {}) {
   return server;
 }
 
-module.exports = { createServer, resolvePort, resolveHost, DEFAULT_PORT };
+module.exports = { createServer, resolvePort, resolveHost, readGate, readReport, DEFAULT_PORT, ROOT };
 
 if (require.main === module) {
   const port = resolvePort(process.env);
@@ -233,4 +233,5 @@ if (require.main === module) {
   createServer().listen(port, host, () => {
     console.log(`[odm-server] Listening on http://${host}:${port}`);
   });
+  require('./tg_bridge.cjs').startFromEnv(process.env);
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android cannot express LAN CIDR ranges here, so cleartext is permitted at the OS level and
+     NetworkPolicy (loopback / RFC1918 / *.local only) is the enforcing layer for this flavor. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

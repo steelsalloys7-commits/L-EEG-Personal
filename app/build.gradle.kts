@@ -21,6 +21,27 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  // Network capability is a build-time choice: offline (no INTERNET), lan, online.
+  flavorDimensions += "net"
+  productFlavors {
+    create("offline") {
+      dimension = "net"
+      buildConfigField("String", "NET_PROFILE", "\"OFFLINE\"")
+    }
+    create("lan") {
+      dimension = "net"
+      applicationIdSuffix = ".lan"
+      versionNameSuffix = "-lan"
+      buildConfigField("String", "NET_PROFILE", "\"LAN\"")
+    }
+    create("online") {
+      dimension = "net"
+      applicationIdSuffix = ".online"
+      versionNameSuffix = "-online"
+      buildConfigField("String", "NET_PROFILE", "\"ONLINE\"")
+    }
+  }
+
   // Produce signed APK variants for both 32-bit and 64-bit Android devices.
   // A universal APK remains available for forks that distribute a single artifact.
   splits {

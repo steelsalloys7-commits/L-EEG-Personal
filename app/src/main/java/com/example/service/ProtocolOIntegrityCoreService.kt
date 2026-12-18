@@ -510,7 +510,9 @@ object ProtocolOIntegrityCoreEngine {
 
         val urlStr = preset.endpointTemplate.replace("{query}", encoded)
 
-        if (allowNetworkEgress && urlStr.startsWith("https://discoveryprovider.audius.co")) {
+        if (allowNetworkEgress && urlStr.startsWith("https://discoveryprovider.audius.co") &&
+            NetworkPolicy.isAllowed(NetworkPolicy.current(), urlStr)
+        ) {
             try {
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"

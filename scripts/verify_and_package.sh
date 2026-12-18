@@ -28,21 +28,26 @@ shell_syntax() {
     bash -n "$f" || { echo "syntax error: $f" >&2; return 1; }
   done
 }
-js_syntax() { node --check server.cjs && node --check app/src/main/assets/local-link-index.js; }
-server_tests() { node --test tests/*.test.cjs; }
+js_syntax() { node --check server.cjs && node --check tg_bridge.cjs && node --check app/src/main/assets/local-link-index.js; }
+server_tests() { env -u NODE_TEST_CONTEXT node --test tests/*.test.cjs; }
 asset_integrity() { node tests/asset_integrity.cjs; }
 manifest_policy() {
   local m=app/src/main/AndroidManifest.xml
-  ! grep -q 'android.permission.INTERNET' "$m" && ! grep -q 'usesCleartextTraffic="true"' "$m"
+  ! grep -q 'android.permission.INTERNET' "$m" && ! grep -q 'usesCleartextTraffic="true"' "$m" || return 1
+  # Network permission may only come from the lan/online flavor manifests.
+  grep -q 'android.permission.INTERNET' app/src/lan/AndroidManifest.xml &&
+    grep -q 'android.permission.INTERNET' app/src/online/AndroidManifest.xml &&
+    [[ ! -e app/src/offline/AndroidManifest.xml ]] &&
+    grep -q 'cleartextTrafficPermitted="false"' app/src/online/res/xml/network_security_config.xml
 }
 
 step "shell syntax" shell_syntax
 step "javascript syntax" js_syntax
 step "server endpoint & path-safety tests" server_tests
 step "offline asset integrity" asset_integrity
-step "manifest: no INTERNET / no global cleartext" manifest_policy
+step "manifest: INTERNET only in lan/online flavors" manifest_policy
 if (( ANDROID )); then
-  step "gradle unit tests" ./gradlew --console=plain :app:testDebugUnitTest
+  step "gradle unit tests" ./gradlew --console=plain :app:testOfflineDebugUnitTest
 fi
 
 if command -v sha256sum >/dev/null 2>&1; then

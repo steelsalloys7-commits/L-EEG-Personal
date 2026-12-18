@@ -290,3 +290,29 @@ bash scripts/build_install.sh --install termux
 ```
 
 The Termux target stages the verified APK under `Download` and opens Android's package installer; it does not bypass Android's install confirmation or attempt a silent install. If the Android SDK is not installed/configured in Termux, build on a workstation and then run `bash fixsnake-v2.sh /path/to/verified.apk` from Termux. Use `--offline` only when Gradle already has every required plugin and dependency cached; dependency resolution fails clearly rather than pretending an unavailable artifact is present. The runner does not invoke `overhaul_termux.sh` or any process-killing/cleanup script.
+
+## 7. Implementation Status, Local Services & Verification
+
+Sections 1–5 are design/specification text. They are **not** evidence that the code behaves as described:
+
+- **No Rust sources in this repository.** `Cargo.toml`, `proto/`, `contracts/` and `src/` do not exist here, so `needle-discord-metacog`, the Cilium policy (`:50051`) and the `cargo build --offline` steps in `overhaul_termux.sh` cannot be built or verified from this repo. `overhaul_termux.sh` also runs `pkill -9` against `cargo`/`rustc`/`lld`; run it only on a dedicated build device.
+- **Android app** (`com.aistudio.sy4eeg.vqkxmr`): `compileSdk 36`, `targetSdk 36`, `minSdk 24`. It declares no `INTERNET` permission, so network presets cannot reach the network from the APK. APK build and device testing require an environment with the Android SDK and Google Maven access (see section 6).
+
+### Local ODM server — default `http://127.0.0.1:8420`
+
+| Item | Behavior |
+| :--- | :--- |
+| `node server.cjs` | Serves `index.html` and `public/` only; loopback by default (`ODM_PORT`, `ODM_HOST`; non-loopback needs `ODM_ALLOW_LAN=1`). |
+| `GET /api/health` | Real checks (static root, ODM gate, preflight report); `200 ok` or `503 unhealthy`. |
+| `GET /api/state[?q=]` | Validated `.odm_runtime` content (`gate_status` `ON|OFF`, report schema `STEELS-ODM-TOPOLOGY-v1`); `503` with the reason when missing or invalid. |
+| `./odm_stack_ctl.sh STATUS\|ON\|OFF\|PREFLIGHT\|TEST\|RUN <cmd>` | `RUN` requires gate `ON` (exit 3 otherwise) and an allowlisted command. Outside Termux it reports `desktop_simulator`, `executed:false`. |
+| `scripts/deploy_termux_proot.sh [start\|stop\|status\|env]` | Detects Termux vs proot; reports ready only after `/api/health` answers. |
+
+### Verification
+
+```bash
+bash scripts/verify_and_package.sh            # shell/JS syntax, node tests, asset integrity, manifest policy
+bash scripts/verify_and_package.sh --android  # adds Gradle unit tests (needs Android SDK)
+```
+
+Documentation: [`docs/wiki.html`](./docs/wiki.html) / [`docs/wiki.pdf`](./docs/wiki.pdf).

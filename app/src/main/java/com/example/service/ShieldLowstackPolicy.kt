@@ -42,7 +42,7 @@ object ShieldLowstackPolicy {
     fun isLocalPathSecured(path: String): Boolean {
         val trimmed = path.trim()
         if (trimmed.isEmpty() || trimmed.contains("..")) return false
-        return LocalOnlyPathsInterconnectService.isPathStrictlyLocal(trimmed)
+        return LocalOnlyPathsInterconnectEngine.isPathStrictlyLocal(trimmed)
     }
 
     fun isOnlineUrlSecured(url: String?, allowOnlineEgress: Boolean): Boolean {
