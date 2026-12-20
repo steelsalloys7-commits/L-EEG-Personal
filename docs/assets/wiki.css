@@ -1,0 +1,25 @@
+:root{color-scheme:dark light;--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--line:#30363d;--card:#161b22;--accent:#58a6ff}
+@media(prefers-color-scheme:light){:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--card:#f6f8fa;--accent:#0969da}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;align-self:flex-start;width:230px;padding:1.5rem 1rem;font-size:.9rem}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:.2rem 0}
+nav a:hover,nav a[aria-current]{color:var(--accent)}
+nav a[aria-current]{font-weight:600}
+nav hr{border:0;border-top:1px solid var(--line);margin:.6rem 0}
+main{flex:1;padding:1.5rem 1.5rem 4rem;min-width:0}
+a{color:var(--accent)}
+h1{font-size:1.7rem}h2{margin-top:2.5rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 .3em;font:.85em ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;overflow-x:auto}pre code{border:0;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.4rem .7rem;text-align:left;vertical-align:top}th{background:var(--card)}
+.note{border-left:4px solid var(--accent);background:var(--card);padding:.6rem 1rem;margin:1rem 0}
+.status-pass{color:#3fb950}.status-blocked{color:#d29922}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem;margin:1.5rem 0}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;text-decoration:none;color:var(--fg)}
+.card:hover{border-color:var(--accent)}.card span{display:block;color:var(--muted);font-size:.9rem}
+.see,.pager{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+.pager{display:flex;justify-content:space-between;gap:1rem}
+@media print{nav,.pager{display:none}.layout{display:block;max-width:none}main{padding:0}table{display:table;font-size:.8rem}h2{break-after:avoid}tr{break-inside:avoid}}
+@media(max-width:760px){.layout{display:block}nav{position:static;width:auto}}

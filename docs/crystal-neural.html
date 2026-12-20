@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#000">
+<title>Crystal Neural — L-EEG-Personal</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#cde;font:12px system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;z-index:1;top:10px;left:10px;max-width:calc(100vw - 20px);padding:10px 12px;border:1px solid #6be4d155;border-radius:8px;background:#000b;backdrop-filter:blur(8px)}
+#ui h1{margin:0 0 7px;font-size:13px;letter-spacing:.08em}
+#ui a{color:#8cf;text-decoration:none}
+#ui label{display:grid;grid-template-columns:90px minmax(100px,160px) 34px;gap:7px;align-items:center;margin:5px 0}
+#ui input{width:100%;accent-color:#70e6d1}
+#ui output{text-align:right;font-variant-numeric:tabular-nums;color:#9bb}
+#back{display:inline-block;margin-top:5px}
+#err{position:fixed;z-index:2;bottom:0;left:0;right:0;display:none;margin:0;padding:8px;color:#ffaaaa;background:#000e;white-space:pre-wrap}
+@media(max-width:420px){#ui{padding:8px 10px}#ui label{grid-template-columns:76px minmax(80px,1fr) 32px;gap:5px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Animated Crystal Neural visualization"></canvas>
+<section id="ui" aria-label="Visualization controls">
+<h1>CRYSTAL NEURAL <span aria-hidden="true">◇</span></h1>
+<label for="palette">Palette <input id="palette" type="range" min="0" max="1" step="0.01" value="0"><output>0.00</output></label>
+<label for="scale">Vein scale <input id="scale" type="range" min="1.5" max="8" step="0.01" value="3.5"><output>3.50</output></label>
+<label for="glow">Glow <input id="glow" type="range" min="0.2" max="2.5" step="0.01" value="1.2"><output>1.20</output></label>
+<label for="spiral">Spiral <input id="spiral" type="range" min="0" max="2" step="0.01" value="0.6"><output>0.60</output></label>
+<label for="speed">Speed <input id="speed" type="range" min="0" max="3" step="0.01" value="1"><output>1.00</output></label>
+<label for="spin">Spiral spin <input id="spin" type="range" min="-1" max="1" step="0.01" value="0.15"><output>0.15</output></label>
+<a id="back" href="index.html">← L-EEG Wiki</a>
+</section>
+<pre id="err" role="alert"></pre>
+
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+</script>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+varying vec2 v_uv;
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec2 u_mouse;
+uniform float u_mode;
+uniform float u_scale;
+uniform float u_glow;
+uniform float u_spiral;
+uniform float u_rot;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+vec2 hash2(vec2 p) {
+  return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float a = 0.5, s = 0.0;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = p * 2.03 + vec2(11.7, 3.1);
+    a *= 0.5;
+  }
+  return s;
+}
+vec3 voronoi(vec2 p, float t) {
+  vec2 i = floor(p), f = fract(p);
+  float f1 = 8.0, f2 = 8.0, id = 0.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 g = vec2(float(x), float(y));
+      vec2 o = hash2(i + g);
+      vec2 pt = 0.5 + 0.45 * sin(t + 6.2831 * o);
+      float d = length(g + pt - f);
+      if (d < f1) {
+        f2 = f1;
+        f1 = d;
+        id = hash(i + g);
+      } else if (d < f2) {
+        f2 = d;
+      }
+    }
+  }
+  return vec3(f1, f2, id);
+}
+float sdHex(vec2 p, float r) {
+  p = abs(p);
+  return max(dot(p, vec2(0.5, 0.866025)), p.x) - r * 0.866025;
+}
+mat2 rot(float a) {
+  float s = sin(a), c = cos(a);
+  return mat2(c, -s, s, c);
+}
+
+void main() {
+  float t = u_time;
+  vec2 p = (v_uv * 2.0 - 1.0) * u_resolution / min(u_resolution.x, u_resolution.y);
+  p += (u_mouse - 0.5) * 0.06;
+
+  vec3 bgA = mix(vec3(0.0, 0.05, 0.05), vec3(0.06, 0.01, 0.12), u_mode);
+  vec3 bgB = mix(vec3(0.0, 0.35, 0.22), vec3(0.35, 0.10, 0.65), u_mode);
+  vec3 glassC = mix(vec3(0.55, 0.95, 0.85), vec3(0.45, 0.25, 0.85), u_mode);
+  vec3 veinC = mix(vec3(0.55, 1.0, 0.15), vec3(1.0, 0.72, 0.28), u_mode);
+  vec3 accent = mix(vec3(0.15, 0.8, 1.0), vec3(0.75, 0.4, 1.0), u_mode);
+
+  float fog = fbm(p * 1.6 + vec2(t * 0.04, -t * 0.03));
+  float low = 1.0 - smoothstep(-1.0, 0.4, p.y);
+  vec3 col = bgA + bgB * fog * (0.25 + 0.6 * low);
+
+  float d = sdHex(p, 0.72);
+  float inside = 1.0 - smoothstep(-0.004, 0.004, d);
+  col = mix(col, glassC * (0.05 + 0.12 * fbm(p * 4.0 + t * 0.05)), inside * 0.7);
+
+  float edge = exp(-abs(d) * 55.0);
+  float edge2 = exp(-abs(sdHex(p, 0.72 * 0.8)) * 90.0) * 0.5;
+  float a = atan(p.y, p.x);
+  float q = mod(a - 1.5708 + 0.5236, 1.0472) - 0.5236;
+  float spokes = exp(-abs(q) * length(p) * 110.0) * 0.25 * inside;
+  col += glassC * (edge * 0.9 + edge2 * inside + spokes) * (0.6 + 0.4 * u_glow);
+
+  vec2 w = p + 0.14 * vec2(fbm(p * 3.0 + t * 0.1), fbm(p * 3.0 + 7.0 - t * 0.1));
+  vec3 v = voronoi(w * u_scale, t * 0.35);
+  float vein = exp(-(v.y - v.x) * 13.0);
+  float radial = 1.0 - smoothstep(0.0, 1.0, length(p) * 1.15) + 0.25;
+  float pulse = 0.65 + 0.35 * sin(t * 2.0 - length(p) * 9.0 + v.z * 6.2831);
+  float node = exp(-v.x * v.x * 160.0) * (0.5 + 0.5 * sin(t * 3.0 + v.z * 40.0));
+  vec3 fx = veinC * vein * radial * pulse * (1.0 - 0.55 * u_mode) +
+            vec3(1.0) * node * 0.9 + accent * node * 0.5;
+
+  float r = length(p);
+  float th = atan(p.y, p.x) + u_rot;
+  float l = (log(max(r, 1e-4)) / 0.3063 - th) / 6.28318;
+  float s = abs(fract(l + 0.5) - 0.5);
+  float sd = s * 6.28318 * 0.3063 * r;
+  float sp = exp(-sd * 85.0) * smoothstep(0.0, 0.04, r) * (1.0 - smoothstep(0.5, 0.68, r));
+  fx += veinC * sp * 1.6 * u_spiral;
+  fx += veinC * exp(-r * r * 40.0) * 0.8 * (0.6 + 0.4 * sin(t * 2.0));
+  col += fx * inside * u_glow;
+
+  vec2 oq = p * rot(0.5);
+  float orbit = exp(-abs(length(oq * vec2(1.0, 2.4)) - 0.95) * 70.0) *
+                (0.5 + 0.5 * sin(atan(oq.y, oq.x) * 30.0 + t * 2.0));
+  col += accent * orbit * 0.5 * (1.0 - u_mode * 0.3);
+
+  for (int k = 0; k < 2; k++) {
+    float layer = float(k) + 1.0;
+    vec2 g = p * (12.0 + layer * 7.0) + vec2(layer * 13.0, -t * 0.25 * layer);
+    vec2 id = floor(g), h = hash2(id);
+    float dd = length(fract(g) - (0.2 + 0.6 * h));
+    float tw = 0.5 + 0.5 * sin(t * 2.0 * layer + h.x * 30.0);
+    col += mix(veinC, accent, h.y) * exp(-dd * dd * 260.0) * step(0.55, h.x) * tw * 0.9;
+  }
+
+  col = 1.0 - exp(-col * 1.35);
+  col *= 1.0 - 0.45 * dot(p * 0.6, p * 0.6);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+</script>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const errEl = document.getElementById('err');
+  const showError = message => {
+    errEl.style.display = 'block';
+    errEl.textContent = message || 'Unable to initialize the Crystal Neural shader.';
+  };
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
+  if (!gl) {
+    showError('WebGL is unavailable in this browser.');
+    return;
+  }
+
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    if (!shader) throw new Error('Unable to allocate a WebGL shader.');
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const message = gl.getShaderInfoLog(shader);
+      gl.deleteShader(shader);
+      throw new Error(message || 'Shader compilation failed.');
+    }
+    return shader;
+  }
+
+  let program;
+  try {
+    program = gl.createProgram();
+    if (!program) throw new Error('Unable to allocate a WebGL program.');
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, document.getElementById('vs').textContent));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) || 'Shader linking failed.');
+    }
+    gl.useProgram(program);
+  } catch (error) {
+    showError(error.message);
+    return;
+  }
+
+  const buffer = gl.createBuffer();
+  if (!buffer) {
+    showError('Unable to allocate the WebGL vertex buffer.');
+    return;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, 'a_pos');
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  const controls = {
+    u_mode: document.getElementById('palette'),
+    u_scale: document.getElementById('scale'),
+    u_glow: document.getElementById('glow'),
+    u_spiral: document.getElementById('spiral')
+  };
+  const uniforms = Object.fromEntries(
+    ['u_resolution', 'u_time', 'u_mouse', ...Object.keys(controls), 'u_rot']
+      .map(name => [name, gl.getUniformLocation(program, name)])
+  );
+  Object.values(controls).forEach(input => {
+    const output = input.parentElement.querySelector('output');
+    const update = () => { output.value = Number(input.value).toFixed(2); };
+    input.addEventListener('input', update);
+    update();
+  });
+
+  const mouse = [0.5, 0.5];
+  canvas.addEventListener('pointermove', event => {
+    mouse[0] = event.clientX / Math.max(innerWidth, 1);
+    mouse[1] = 1 - event.clientY / Math.max(innerHeight, 1);
+  });
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(innerWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(innerHeight * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+  let rotation = 0;
+  let previous = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - previous) / 1000, 0.1);
+    previous = now;
+    time += dt * Number(document.getElementById('speed').value);
+    rotation += dt * Number(document.getElementById('spin').value);
+
+    gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
+    gl.uniform1f(uniforms.u_time, time);
+    gl.uniform2f(uniforms.u_mouse, mouse[0], mouse[1]);
+    Object.entries(controls).forEach(([name, input]) => {
+      gl.uniform1f(uniforms[name], Number(input.value));
+    });
+    gl.uniform1f(uniforms.u_rot, rotation);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

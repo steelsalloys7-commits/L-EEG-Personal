@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#000"><title>L-EEG-Personal: feature map</title><style>
+:root{--mut:rgba(255,255,255,.55);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+#bar{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#000 60%,transparent);flex-wrap:wrap}
+#brand{margin-right:auto;font-weight:800;letter-spacing:4px;font-size:18px}#brand span{font:12px monospace;color:var(--mut);letter-spacing:2px;margin-left:8px}
+#sb{display:flex;align-items:center;gap:6px;background:#111;border:1px solid var(--line);border-radius:99px;padding:0 6px 0 14px;height:40px;flex:1 1 220px;max-width:400px}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:15px system-ui}#hits{font:12px monospace;color:var(--mut)}
+.btn{height:40px;min-width:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#111;color:#fff;font:600 14px system-ui;cursor:pointer}
+.btn:hover{background:#1a1a1a}.btn.s{height:30px;min-width:30px;padding:0 8px;border:0;background:#1c1c1c}
+#view{position:fixed;inset:0;touch-action:none;cursor:grab;background-image:radial-gradient(rgba(255,255,255,.22) 1.1px,transparent 1.3px)}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#links path{fill:none;stroke-width:1.6;stroke-linecap:round}
+.node{position:absolute;left:0;top:0;width:var(--w);padding:10px 26px 11px 16px;border-radius:14px;background:#0b0b0d;border:1px solid var(--line);cursor:pointer;user-select:none;transition:opacity .3s,box-shadow .2s}
+.node::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--c)}
+.node .t{font-size:15px;font-weight:650;line-height:1.3}.node .d{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.38}
+.node .n{position:absolute;right:-11px;top:50%;margin-top:-11px;height:22px;min-width:22px;padding:0 6px;border-radius:11px;background:var(--c);color:#000;font:700 11px/22px monospace;text-align:center}
+.node.open .n{background:#000;color:var(--c);border:1px solid var(--c);line-height:20px}
+.node.leaf{background:#070708}.node.leaf .t{font-weight:500;font-size:14px}
+.node.l1{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset,0 0 28px -6px var(--c)}.node.l1 .t{font-size:20px}
+.node.root{background:#fff;color:#000;border:0;padding:18px 26px}.node.root::before{display:none}.node.root .t{font-size:26px;font-weight:800;letter-spacing:4px}.node.root .d{color:rgba(0,0,0,.6)}.node.root .n{background:#000;color:#fff}
+.node.hit{border-color:#fff;box-shadow:0 0 0 2px #fff,0 0 30px -4px var(--c)}.node.dim{opacity:.25}
+mark{background:var(--c);color:#000;border-radius:3px}
+#legend{position:fixed;z-index:4;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 120px)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:#0d0d0d;border:1px solid var(--line);font-size:12px;cursor:pointer}.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+#zoom{position:fixed;z-index:4;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+#tip{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,10,10,.92);border:1px solid var(--line);border-radius:18px;padding:18px 22px;text-align:center;font-size:14px;line-height:1.7;color:var(--mut);transition:opacity .5s;pointer-events:none}#tip b{color:#fff}
+@media(max-width:640px){#legend{display:none}}
+</style></head><body>
+<div id="view"><div id="world"><svg id="links"></svg></div></div>
+<div id="bar"><div id="brand">L-EEG<span>FEATURE MAP</span></div>
+<div id="sb"><input id="q" type="search" placeholder="Search features" autocomplete="off"><span id="hits"></span><button class="btn s" id="prev">↑</button><button class="btn s" id="next">↓</button></div>
+<a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">← Wiki</a><button class="btn" id="expand">＋ Open all</button><button class="btn" id="collapse">－ Fold</button><button class="btn" id="fit">⤢ Fit</button></div>
+<div id="legend"></div><div id="zoom"><button class="btn" id="zin">＋</button><button class="btn" id="zout">－</button></div>
+<div id="tip"><b>Drag</b> to move · <b>pinch</b> or scroll to zoom<br><b>Tap</b> a card to open it</div>
+<script id="data" type="application/json">{"t": "L-EEG-Personal", "d": "SY4-EEG BlockMind & MetaEye-Void · offline, zero-secret control room", "c": [{"t": "Core guarantees", "k": "core", "i": "🛡️", "c": [{"t": "Zero-secret / no API key", "d": "Offline deterministic mode; inbound api_key/secret extras are stripped", "c": [{"t": "Firebase, App Check, secrets plugin and KSP removed (ISA_01)"}, {"t": "configureOfflineZeroSecretIntentGuard enforces it (ISA_02)"}]}, {"t": "Integrity verification", "d": "SHA-256 + AES-256-GCM hashFact", "c": [{"t": "A1–A13 checks: 13/13"}, {"t": "10/10 placeholder SSOT sync"}, {"t": "SHA-256 parity manifest for gate, policy, link index, profiler, tests"}]}, {"t": "Deterministic synthesis", "d": "Local 512×512 procedural output, GLSL shaders, Room storage (ISA_03)"}, {"t": "Unicircle wrapper", "d": "Android wrap and restart check; local-only deploy verified (ISA_05)"}]}, {"t": "Safety gates", "k": "safe", "i": "🔒", "c": [{"t": "Tripartite Authority Gate", "d": "Ω Moral > Δ Press/Media > ◈ Institutional", "c": [{"t": "Four phases: THESIS → ELENCHUS → ANTITHESIS → SYNTHESIS"}, {"t": "Static veto or missing human check = FORCE_DENY"}, {"t": "Contradictions reroute to FLUID, max 2 loops, then deny"}, {"t": "Clean pass = ALLOW_SIGN"}]}, {"t": "Shield-Lowstack Policy", "d": "Three planes must all pass", "c": [{"t": "Local paths: rejects .. and network schemes"}, {"t": "Online egress: off by default, https only, Audius allowlist"}, {"t": "Inbound intents: strips key/token/password extras"}]}, {"t": "Failstack and force-deny", "d": "Failed loadstate goes to FailstackOnlyVault; outstatement denied until 4/4 last-result tests pass (ISA_07)"}, {"t": "Self-attack audit", "d": "5/5 attacks repelled (ISA_08)", "c": [{"t": "Reverse-SAT no-key"}, {"t": "OOV quarantine"}, {"t": "Failstack + force-deny"}, {"t": "O(2^(m+n)) K-Gate"}, {"t": "127.0.0.1 airgap"}]}, {"t": "Bounded resilience", "d": "Optimal ⊕ Fail-adequate; as-if equation conserved at 60 Hz (ISA_10, ISA_11)"}]}, {"t": "Visual and pressure", "k": "vis", "i": "🌀", "c": [{"t": "Hex-Reflex & AGSL engine", "d": "SY4-EEG shader presets, Canvas viewport & API 33+ distortion", "c": [{"t": "4 GLSL presets in AxiomShaders.kt: Hex-Reflex Tunnel, Mandelbulb (~power 8), 3D Voronoi, Crystal Neural"}, {"t": "Compose Canvas viewport with orbital touch camera & open Cant O-Ring (GlslViewport.kt)"}, {"t": "Core Tension harmonic strings around the O-Ring perimeter"}, {"t": "AGSL RuntimeShader (shear, barrel warp, RGB split) on API 33+ with Canvas fallback on API 24–32"}, {"t": "Standalone interactive Crystal Neural WebGL visual in docs/crystal-neural.html"}]}, {"t": "Aphantasia remedy", "d": "Live 60 FPS geometric-sonic rings as a mind's-eye prosthesis (ISA_09)"}, {"t": "EEG pressure checks", "c": [{"t": "All five EEG bands validated in one batch; out-of-range corrected to 0.05..1.0"}, {"t": "magPressure clamped to 0.0..3.0 while continuity interlock is on"}, {"t": "Corrections go to the in-app event log"}]}, {"t": "Unicircle pressure hint", "d": "1++ is a symbolic label; lookup never touches slider, logs, Bluetooth or network"}, {"t": "Link-index profiler", "d": "Up to 200 links in localStorage, never fetched, clearable"}, {"t": "WebGL stress tester", "d": "Only bundled offline asset: webgl_stress_tester_*.html"}]}, {"t": "Local ODM server", "k": "odm", "i": "🖥️", "c": [{"t": "node server.cjs", "d": "127.0.0.1:8420, serves index.html and public/ only; non-loopback refused unless ODM_ALLOW_LAN=1"}, {"t": "API", "c": [{"t": "GET /api/health: 200 ok or 503 unhealthy"}, {"t": "GET /api/state: validated .odm_runtime, schema STEELS-ODM-TOPOLOGY-v1"}]}, {"t": "odm_stack_ctl.sh", "d": "STATUS | ON | OFF | PREFLIGHT | TEST | RUN; RUN needs gate ON and an allowlisted command"}, {"t": "Auto-select", "d": "Media, alloy and pipeline stage: FLOPPY14.IMG, APK_2684.BIN, OS_RPI4.ISO, DEV_OFFS.HTM (ISA_06)"}, {"t": "Telegram bridge (off by default)", "d": "TG_ENABLE=1 + token + allowed chat IDs; read-only /health and /status"}]}, {"t": "Build and deploy", "k": "build", "i": "📦", "c": [{"t": "Android", "d": "compileSdk/targetSdk 36, minSdk 24, Gradle 9.3.1, AGP 9.1.1, JDK 17+; no INTERNET permission, no root"}, {"t": "Scripts", "c": [{"t": "build_install.sh --check-only | --tests | --install adb/termux"}, {"t": "verify_and_package.sh [--android]"}, {"t": "deploy_termux_proot.sh start|stop|status|env"}, {"t": "fixsnake-v2.sh installs a verified APK"}]}, {"t": "Release signing", "d": "KEYSTORE_PATH, STORE_PASSWORD, KEY_PASSWORD from the environment only"}]}, {"t": "Docs", "k": "docs", "i": "📚", "c": [{"t": "Architecture wiki", "d": "docs/wiki.html (offline), wiki.pdf, SHIELD_LOWSTACK_WIKI.md"}, {"t": "LOCAL_DEPLOY.md and deploy/README.md", "d": "Acceptance checks, container and rollback"}, {"t": "README.MD and SECURITY.md", "d": "Lex Forensica Baselina, Control Room v8.0, I-X-O Forensic Tensor, Covert Gates + K-Gate Lock"}]}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),COL={"core": "#4ade80", "safe": "#f87171", "vis": "#a78bfa", "odm": "#38bdf8", "build": "#fbbf24", "docs": "#f472b6"};
+const $=s=>document.getElementById(s),world=$('world'),view=$('view'),svg=$('links');
+const W=[260,250,260,280,280],GX=70,GY=12;let nodes=[],cur=-1,hitList=[];
+function init(n,depth,color,par){n.depth=depth;n.par=par;n.color=color;n.open=depth<1;n.id=nodes.length;nodes.push(n);
+ (n.c||[]).forEach(c=>init(c,depth+1,depth==0?COL[c.k]:color,n));}
+init(D,0,'#fff',null);
+nodes.forEach(n=>{const el=document.createElement('div');el.className='node'+(n.depth==0?' root':n.depth==1?' l1':'')+(n.c?'':' leaf');
+ el.style.setProperty('--c',n.color);el.style.setProperty('--w',(W[Math.min(n.depth,4)])+'px');
+ el.innerHTML='<div class="t"></div>'+(n.d?'<div class="d"></div>':'')+(n.c?'<span class="n">'+n.c.length+'</span>':'');
+ el.onclick=e=>{if(moved)return;if(n.c){n.open=!n.open;layout();}};n.el=el;el.style.display='none';world.appendChild(el);
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('stroke',n.color);p.setAttribute('opacity','.7');n.path=p;svg.appendChild(p);});
+function hl(s,q){if(!q)return s.replace(/</g,'&lt;');const i=s.toLowerCase().indexOf(q);const e=x=>x.replace(/</g,'&lt;');return i<0?e(s):e(s.slice(0,i))+'<mark>'+e(s.slice(i,i+q.length))+'</mark>'+e(s.slice(i+q.length));}
+let q='';
+function render(){nodes.forEach(n=>{n.el.querySelector('.t').innerHTML=hl(n.t,q);if(n.d)n.el.querySelector('.d').innerHTML=hl(n.d,q);n.el.classList.toggle('open',!!n.open);});}
+function vis(n,out){out.push(n);if(n.open&&n.c)n.c.forEach(c=>vis(c,out));return out;}
+function layout(){const v=new Set(vis(D,[]));const hs={};
+ nodes.forEach(n=>{n.el.style.display=v.has(n)?'':'none';n.path.style.display=v.has(n)&&n.par?'':'none';if(v.has(n))n.h=n.el.offsetHeight;});
+ const sh=n=>{let k=(n.open&&n.c)?n.c.reduce((a,c)=>a+sh(c),0)+GY*(n.c.length-1):0;return n.sh=Math.max(n.h,k);};sh(D);
+ const xs=[0];for(let d=1;d<6;d++)xs[d]=xs[d-1]+W[Math.min(d-1,4)]+GX;
+ const place=(n,top)=>{n.x=xs[n.depth];n.y=top+n.sh/2-n.h/2;n.el.style.transform=`translate(${n.x}px,${n.y}px)`;
+  if(n.open&&n.c){let t=top+(n.sh-(n.c.reduce((a,c)=>a+c.sh,0)+GY*(n.c.length-1)))/2;n.c.forEach(c=>{place(c,t);t+=c.sh+GY;});}};
+ place(D,0);
+ nodes.forEach(n=>{if(!v.has(n)||!n.par)return;const p=n.par,x1=p.x+W[Math.min(p.depth,4)]+ (p.c?11:0),y1=p.y+p.h/2,x2=n.x,y2=n.y+n.h/2,m=(x1+x2)/2;n.path.setAttribute('d',`M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`);});
+ render();}
+let S=1,TX=0,TY=0,moved=false;
+function apply(){world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`;view.style.backgroundSize=`${28*S}px ${28*S}px`;view.style.backgroundPosition=`${TX}px ${TY}px`;}
+function fit(){const v=vis(D,[]);let r=0,b=0;v.forEach(n=>{r=Math.max(r,n.x+W[Math.min(n.depth,4)]);b=Math.max(b,n.y+n.h);});
+ const vw=innerWidth,vh=innerHeight-70;S=Math.min(1,vw/(r+80),vh/(b+40));TX=(vw-r*S)/2;TY=70+(vh-b*S)/2;apply();}
+function zoomAt(f,cx,cy){const ns=Math.max(.15,Math.min(2.5,S*f));TX=cx-(cx-TX)*ns/S;TY=cy-(cy-TY)*ns/S;S=ns;apply();}
+const ptr=new Map();let last=0;
+view.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=false;$('tip').style.opacity=0;};
+view.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+ if(ptr.size==1){const dx=e.clientX-o[0],dy=e.clientY-o[1];if(Math.abs(dx)+Math.abs(dy)>2)moved=true;if(moved){TX+=dx;TY+=dy;apply();}}
+ else if(ptr.size==2){moved=true;const ks=[...ptr.keys()],a=ptr.get(ks[0]),b=ptr.get(ks[1]);const d0=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);const a2=ptr.get(ks[0]),b2=ptr.get(ks[1]);const d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);
+  if(d0>0)zoomAt(d1/d0,(a2[0]+b2[0])/2,(a2[1]+b2[1])/2);return;}
+ ptr.set(e.pointerId,[e.clientX,e.clientY]);};
+view.onpointerup=view.onpointercancel=e=>{ptr.delete(e.pointerId);setTimeout(()=>moved=false,0);};
+view.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY);},{passive:false});
+$('zin').onclick=()=>zoomAt(1.25,innerWidth/2,innerHeight/2);$('zout').onclick=()=>zoomAt(.8,innerWidth/2,innerHeight/2);
+$('expand').onclick=()=>{nodes.forEach(n=>n.open=!!n.c);layout();fit();};
+$('collapse').onclick=()=>{nodes.forEach(n=>n.open=n.depth<1);layout();fit();};$('fit').onclick=fit;
+const lg=$('legend');Object.keys(COL).forEach(k=>{const n=D.c.find(c=>c.k==k);const c=document.createElement('span');c.className='chip';c.style.setProperty('--c',COL[k]);c.innerHTML='<i></i>'+n.t;
+ c.onclick=()=>{n.open=true;layout();const w=innerWidth,h=innerHeight;S=.9;TX=w/2-(n.x+130)*S-100;TY=h/2-(n.y+n.h/2)*S;apply();};lg.appendChild(c);});
+function search(){q=$('q').value.trim().toLowerCase();hitList=[];nodes.forEach(n=>n.el.classList.remove('hit','dim'));
+ if(q){nodes.forEach(n=>{if((n.t+' '+(n.d||'')).toLowerCase().includes(q)){hitList.push(n);let p=n.par;while(p){p.open=true;p=p.par;}}});}
+ layout();if(q){const s=new Set(hitList);nodes.forEach(n=>{n.el.classList.toggle('hit',s.has(n));n.el.classList.toggle('dim',!s.has(n));});}
+ $('hits').textContent=q?hitList.length+' found':'';cur=-1;if(hitList.length)go(1);}
+function go(d){if(!hitList.length)return;cur=(cur+d+hitList.length)%hitList.length;const n=hitList[cur];TX=innerWidth/2-(n.x+130)*S;TY=innerHeight/2-(n.y+n.h/2)*S;apply();}
+$('q').oninput=search;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+layout();fit();const re=()=>{layout();fit();};requestAnimationFrame(re);addEventListener('load',re);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(re);addEventListener('resize',fit);setTimeout(()=>$('tip').style.opacity=0,4500);
+</script></body></html>

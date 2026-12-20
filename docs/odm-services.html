@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<title>Local ODM Services — L-EEG-Personal Wiki</title>
+<link rel="stylesheet" href="assets/wiki.css">
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Wiki"><strong>L-EEG Wiki</strong>
+<a href="index.html">Home</a>
+<a href="tripartite.html">Tripartite Authority Gate</a>
+<a href="shield-lowstack.html">Shield-Lowstack Policy</a>
+<a href="unicircle.html">Unicircle &amp; Link Index</a>
+<a href="odm-services.html" aria-current="page">Local ODM Services</a>
+<a href="deploy.html">Local Deploy</a>
+<a href="android-build.html">Android &amp; Build Notes</a>
+<a href="parity.html">SHA-256 Parity Manifest</a>
+<hr>
+<a href="features/index.html">Feature Map</a>
+<a href="https://github.com/steelsalloys7-commits/L-EEG-Personal">GitHub repo</a></nav>
+<main>
+<h1>Local ODM Services</h1>
+<p>Deployment steps: <a href="deploy.html">Local Deploy</a>. Default endpoint: <code>http://127.0.0.1:8420</code> (<code>ODM_PORT</code>, loopback only; a non-loopback <code>ODM_HOST</code> is refused unless <code>ODM_ALLOW_LAN=1</code>).</p>
+<table>
+<thead><tr><th>Component</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/health</code></td><td>Real checks: static root readable, ODM gate and preflight report status. <code>200 ok</code> / <code>503 unhealthy</code>.</td></tr>
+<tr><td><code>GET /api/state[?q=]</code></td><td>Validated contents of <code>.odm_runtime</code> (<code>gate_status</code> = <code>ON|OFF</code>, report schema <code>STEELS-ODM-TOPOLOGY-v1</code>). <code>503</code> with a reason if missing/invalid; nothing is fabricated. <code>q</code> ≤ 200 printable chars.</td></tr>
+<tr><td><code>odm_stack_ctl.sh</code></td><td><code>STATUS|ON|OFF|PREFLIGHT|TEST|RUN &lt;cmd&gt;</code>. <code>RUN</code> needs gate <code>ON</code> (exit 3 otherwise) and an allowlisted command. Outside Termux the wrapper reports <code>mode: desktop_simulator, executed: false</code>.</td></tr>
+<tr><td><code>scripts/deploy_termux_proot.sh</code></td><td><code>start|stop|status|env</code>; detects Termux vs proot; reports ready only after <code>/api/health</code> answers.</td></tr>
+<tr><td><code>scripts/verify_and_package.sh</code></td><td>Shell/JS syntax, <code>node --test tests/</code>, offline asset integrity, manifest policy; <code>--android</code> adds Gradle unit tests.</td></tr>
+</tbody></table>
+<div class="note">The app declares no <code>INTERNET</code> permission, so loopback and cloud presets in <code>NetworkProbePreset</code> cannot reach the network from the APK until networking is added deliberately. <code>public/assets/aistudio/*</code> are exported reference snapshots, not deployable components.</div>
+<div class="see"><strong>See also</strong><ul><li><a href="deploy.html">Deploy steps and acceptance checks</a></li><li><a href="shield-lowstack.html">Shield-Lowstack Policy</a></li></ul></div>
+<div class="pager"><a href="unicircle.html">← Unicircle &amp; Link Index</a><a href="deploy.html">Local Deploy →</a></div>
+</main>
+</div>
+</body>
+</html>

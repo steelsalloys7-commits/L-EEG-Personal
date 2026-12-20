@@ -379,9 +379,118 @@ object AxiomShaders {
         }
     """
 
+    const val FS_CRYSTAL_NEURAL = FS_HEADER + """
+        float hash2D(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+
+        vec2 hashPair(vec2 p) {
+            return fract(sin(vec2(dot(p, vec2(127.1, 311.7)),
+                                  dot(p, vec2(269.5, 183.3)))) * 43758.5453);
+        }
+
+        float noise2D(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash2D(i), hash2D(i + vec2(1.0, 0.0)), f.x),
+                       mix(hash2D(i + vec2(0.0, 1.0)), hash2D(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+
+        float fbm2D(vec2 p) {
+            float value = 0.0;
+            float amplitude = 0.5;
+            for (int i = 0; i < 4; i++) {
+                value += amplitude * noise2D(p);
+                p = p * 2.03 + vec2(11.7, 3.1);
+                amplitude *= 0.5;
+            }
+            return value;
+        }
+
+        vec3 crystalVoronoi(vec2 p, float t) {
+            vec2 cell = floor(p);
+            vec2 local = fract(p);
+            float nearest = 8.0;
+            float second = 8.0;
+            float identity = 0.0;
+            for (int y = -1; y <= 1; y++) {
+                for (int x = -1; x <= 1; x++) {
+                    vec2 offset = vec2(float(x), float(y));
+                    vec2 randomPoint = hashPair(cell + offset);
+                    vec2 point = 0.5 + 0.45 * sin(t + 6.2831 * randomPoint);
+                    float distanceToPoint = length(offset + point - local);
+                    if (distanceToPoint < nearest) {
+                        second = nearest;
+                        nearest = distanceToPoint;
+                        identity = hash2D(cell + offset);
+                    } else if (distanceToPoint < second) {
+                        second = distanceToPoint;
+                    }
+                }
+            }
+            return vec3(nearest, second, identity);
+        }
+
+        float hexDistance(vec2 p, float radius) {
+            p = abs(p);
+            return max(dot(p, vec2(0.5, 0.8660254)), p.x) - radius * 0.8660254;
+        }
+
+        void main() {
+            float minRes = max(min(u_resolution.x, u_resolution.y), 1.0);
+            vec2 p = ((v_uv * 2.0 - 1.0) * u_resolution) / minRes;
+            p += (u_mouse / max(u_resolution, vec2(1.0)) - 0.5) * 0.06;
+            float t = u_time;
+
+            vec3 cool = vec3(0.15, 0.8, 1.0) * u_rgb_tint;
+            vec3 warm = vec3(0.75, 0.4, 1.0) * u_rgb_tint;
+            float palette = clamp(u_rot_phase * 0.12 + u_perturbation * 0.35, 0.0, 1.0);
+            vec3 glass = mix(vec3(0.55, 0.95, 0.85), vec3(0.45, 0.25, 0.85), palette);
+            vec3 veinColor = mix(vec3(0.55, 1.0, 0.15), vec3(1.0, 0.72, 0.28), palette);
+
+            float fog = fbm2D(p * 1.6 + vec2(t * 0.04, -t * 0.03));
+            vec3 col = vec3(0.0, 0.035, 0.07) + cool * fog * 0.12;
+            float radius = 0.72;
+            float boundary = hexDistance(p, radius);
+            float inside = 1.0 - smoothstep(-0.004, 0.004, boundary);
+            col = mix(col, glass * (0.05 + 0.12 * fbm2D(p * 4.0 + t * 0.05)), inside * 0.7);
+            col += glass * exp(-abs(boundary) * 55.0) * (0.6 + 0.4 * u_antimag_pulse);
+            col += glass * exp(-abs(hexDistance(p, radius * 0.8)) * 90.0) * inside * 0.5;
+
+            vec2 warped = p + 0.14 * vec2(fbm2D(p * 3.0 + t * 0.1),
+                                           fbm2D(p * 3.0 + 7.0 - t * 0.1));
+            vec3 voronoi = crystalVoronoi(warped * (1.5 + u_hex_scale * 1.5), t * 0.35);
+            float vein = exp(-(voronoi.y - voronoi.x) * 13.0);
+            float radial = 1.0 - smoothstep(0.0, 1.0, length(p) * 1.15);
+            float pulse = 0.65 + 0.35 * sin(t * 2.0 - length(p) * 9.0 + voronoi.z * 6.2831);
+            float node = exp(-voronoi.x * voronoi.x * 160.0) *
+                         (0.5 + 0.5 * sin(t * 3.0 + voronoi.z * 40.0));
+            vec3 fx = veinColor * vein * (radial + 0.25) * pulse +
+                      vec3(1.0) * node * 0.9 + mix(cool, warm, palette) * node * 0.5;
+
+            float r = length(p);
+            float angle = atan(p.y, p.x) + u_rot_phase;
+            float spiralLine = abs(fract((log(max(r, 0.0001)) / 0.3063 - angle) / 6.28318 + 0.5) - 0.5);
+            float spiral = exp(-spiralLine * 6.28318 * 0.3063 * r * 85.0) *
+                           smoothstep(0.0, 0.04, r) * (1.0 - smoothstep(0.5, 0.68, r));
+            fx += veinColor * spiral * 0.65 * u_antimag_pulse;
+            col += fx * inside * u_reflex_density;
+
+            vec2 orbitPoint = mat2(cos(0.5), -sin(0.5), sin(0.5), cos(0.5)) * p;
+            float orbit = exp(-abs(length(orbitPoint * vec2(1.0, 2.4)) - 0.95) * 70.0) *
+                          (0.5 + 0.5 * sin(atan(orbitPoint.y, orbitPoint.x) * 30.0 + t * 2.0));
+            col += mix(cool, warm, palette) * orbit * 0.5;
+            col = 1.0 - exp(-col * 1.35);
+            col *= 1.0 - 0.45 * dot(p * 0.6, p * 0.6);
+            gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+    """
+
     fun getSourceForPreset(preset: ShaderPreset): String = when (preset) {
         ShaderPreset.HEX_REFLEX -> FS_HEX_REFLEX
         ShaderPreset.FRACTAL -> FS_FRACTAL
         ShaderPreset.VORONOI -> FS_VORONOI
+        ShaderPreset.CRYSTAL_NEURAL -> FS_CRYSTAL_NEURAL
     }
 }

@@ -99,6 +99,12 @@ enum class ShaderPreset(
         title = "Voronoi Lattice",
         complexityTag = "3D CELLULAR",
         description = "Real-time raymarched 3D Voronoi cellular lattice with reactive phase perturbations, biometric tinting, and crystalline recovery."
+    ),
+    CRYSTAL_NEURAL(
+        key = "crystal_neural",
+        title = "Crystal Neural",
+        complexityTag = "PRISMATIC VORONOI",
+        description = "Animated crystalline hexagon with branching Voronoi veins, pulsing nodes, and a reactive prismatic palette."
     )
 }
 

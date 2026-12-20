@@ -220,6 +220,12 @@ fun AxiomGlSurfaceViewport(
                         primaryTint = primaryTint,
                         reflexTint = reflexTint
                     )
+                    ShaderPreset.CRYSTAL_NEURAL -> drawCrystalNeural(
+                        state = state,
+                        center = center,
+                        primaryTint = primaryTint,
+                        reflexTint = reflexTint
+                    )
                 }
             }
 
@@ -742,6 +748,80 @@ private fun DrawScope.drawVoronoiLattice3D(
                 )
             }
         }
+    }
+}
+
+private fun DrawScope.drawCrystalNeural(
+    state: AxiomUiState,
+    center: Offset,
+    primaryTint: Color,
+    reflexTint: Color
+) {
+    val radius = minOf(size.width, size.height) * 0.34f *
+        state.atlasKnowabilityState.effectiveJumpZoomFactor.coerceIn(0.65f, 1.55f)
+    val time = state.simTime
+    val palette = listOf(primaryTint, reflexTint, NeonPurple, NeonGreen, NeonAmber, NeonCyan)
+
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(primaryTint.copy(alpha = 0.24f), NeonPurple.copy(alpha = 0.1f), Color.Transparent),
+            center = center,
+            radius = radius * 1.25f
+        ),
+        radius = radius * 1.25f,
+        center = center
+    )
+
+    drawPolygonHex(
+        center = center,
+        radius = radius,
+        rotationRad = time * 0.08f,
+        color = primaryTint.copy(alpha = 0.86f),
+        strokeWidth = 2.2.dp.toPx()
+    )
+    drawPolygonHex(
+        center = center,
+        radius = radius * 0.8f,
+        rotationRad = -time * 0.12f,
+        color = reflexTint.copy(alpha = 0.56f),
+        strokeWidth = 1.3.dp.toPx()
+    )
+
+    for (branch in 0 until 6) {
+        val angle = branch * PI.toFloat() / 3f + time * 0.1f
+        val path = Path()
+        val segments = 12
+        for (step in 0..segments) {
+            val progress = step.toFloat() / segments
+            val wobble = sin(progress * 9f + time * 1.4f + branch) * radius * 0.025f
+            val distance = radius * (0.16f + progress * 0.72f)
+            val x = center.x + cos(angle) * distance - sin(angle) * wobble
+            val y = center.y + sin(angle) * distance + cos(angle) * wobble
+            if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        val branchColor = palette[branch]
+        drawPath(path, branchColor.copy(alpha = 0.2f), style = Stroke(width = 5.dp.toPx()))
+        drawPath(path, branchColor.copy(alpha = 0.8f), style = Stroke(width = 1.5.dp.toPx()))
+
+        val nodeProgress = 0.34f + ((branch * 37) % 43) / 100f
+        val nodeDistance = radius * (0.16f + nodeProgress * 0.72f)
+        val nodeCenter = Offset(
+            center.x + cos(angle) * nodeDistance,
+            center.y + sin(angle) * nodeDistance
+        )
+        val nodePulse = 1.5f + (0.5f + 0.5f * sin(time * 3f + branch)) * 3f
+        drawCircle(branchColor.copy(alpha = 0.4f), radius = nodePulse * 2f, center = nodeCenter)
+        drawCircle(Color.White.copy(alpha = 0.9f), radius = nodePulse, center = nodeCenter)
+    }
+
+    for (ring in 1..3) {
+        val pulse = 0.65f + 0.35f * sin(time * 2f + ring)
+        drawCircle(
+            color = palette[ring].copy(alpha = 0.18f * pulse),
+            radius = radius * (0.18f + ring * 0.17f),
+            center = center,
+            style = Stroke(width = 1.dp.toPx())
+        )
     }
 }
 

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<title>Android &amp; Build Notes — L-EEG-Personal Wiki</title>
+<link rel="stylesheet" href="assets/wiki.css">
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Wiki"><strong>L-EEG Wiki</strong>
+<a href="index.html">Home</a>
+<a href="tripartite.html">Tripartite Authority Gate</a>
+<a href="shield-lowstack.html">Shield-Lowstack Policy</a>
+<a href="unicircle.html">Unicircle &amp; Link Index</a>
+<a href="odm-services.html">Local ODM Services</a>
+<a href="deploy.html">Local Deploy</a>
+<a href="android-build.html" aria-current="page">Android &amp; Build Notes</a>
+<a href="parity.html">SHA-256 Parity Manifest</a>
+<hr>
+<a href="features/index.html">Feature Map</a>
+<a href="https://github.com/steelsalloys7-commits/L-EEG-Personal">GitHub repo</a></nav>
+<main>
+<h1>Non-Rooted Android &amp; Build Notes</h1>
+<ul>
+<li>No <code>su</code>, Magisk or root escalation in <code>app/src/main/</code>, <code>scripts/</code> or <code>fixsnake-v2.sh</code>; Termux install uses the standard <code>termux-am</code> URI handoff.</li>
+<li>Baseline: <code>compileSdk 36</code> (minor 1), <code>targetSdk 36</code>, <code>minSdk 24</code>, Gradle 9.3.1, AGP 9.1.1, JDK 17+.</li>
+<li>Kotlin unit tests need an installed Android SDK (<code>ANDROID_SDK_ROOT</code>, API 36). Build: <code>bash scripts/build_install.sh --tests</code> (see <a href="deploy.html">Local Deploy</a>).</li>
+<li><span class="status-blocked">BLOCKED</span> in the authoring sandbox: Gradle/Kotlin compile, unit tests, lint, APK build and device test (Google Maven and SDK hosts unreachable). <span class="status-pass">PASS</span>: <code>scripts/verify_and_package.sh</code> (non-Android checks).</li>
+</ul>
+<div class="see"><strong>See also</strong><ul><li><a href="deploy.html">Local Deploy</a></li><li><a href="odm-services.html">scripts/verify_and_package.sh</a></li></ul></div>
+<div class="pager"><a href="deploy.html">← Local Deploy</a><a href="parity.html">SHA-256 Parity Manifest →</a></div>
+</main>
+</div>
+</body>
+</html>

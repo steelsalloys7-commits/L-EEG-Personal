@@ -3,6 +3,8 @@ package com.example
 import com.example.data.SpectRoomEntity
 import com.example.data.SpectStatEntity
 import com.example.model.ForwardTunnelParseResult
+import com.example.model.ShaderPreset
+import com.example.shader.AxiomShaders
 import com.example.service.AsCoreStreamProfile
 import com.example.service.DefaultAsCoreRgbBiometricStreamService
 import com.example.service.LocalOnlyPathsInterconnectEngine
@@ -14,6 +16,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExampleUnitTest {
+    @Test
+    fun crystalNeuralShader_isAvailableAsAnIndependentPreset() {
+        assertTrue(ShaderPreset.entries.contains(ShaderPreset.CRYSTAL_NEURAL))
+        assertEquals("crystal_neural", ShaderPreset.CRYSTAL_NEURAL.key)
+        assertTrue(AxiomShaders.getSourceForPreset(ShaderPreset.CRYSTAL_NEURAL).contains("crystalVoronoi"))
+    }
+
     @Test
     fun spectRoomEntity_andContinuityInterlockDefaults_areValid() {
         val state = AxiomUiState()

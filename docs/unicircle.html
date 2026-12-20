@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<title>Unicircle &amp; Link Index — L-EEG-Personal Wiki</title>
+<link rel="stylesheet" href="assets/wiki.css">
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Wiki"><strong>L-EEG Wiki</strong>
+<a href="index.html">Home</a>
+<a href="tripartite.html">Tripartite Authority Gate</a>
+<a href="shield-lowstack.html">Shield-Lowstack Policy</a>
+<a href="unicircle.html" aria-current="page">Unicircle &amp; Link Index</a>
+<a href="odm-services.html">Local ODM Services</a>
+<a href="deploy.html">Local Deploy</a>
+<a href="android-build.html">Android &amp; Build Notes</a>
+<a href="parity.html">SHA-256 Parity Manifest</a>
+<hr>
+<a href="features/index.html">Feature Map</a>
+<a href="https://github.com/steelsalloys7-commits/L-EEG-Personal">GitHub repo</a></nav>
+<main>
+<h1>Unicircle Lookup &amp; Local Link Index</h1>
+<ul>
+<li><strong>Symbolic lookup</strong> (<code>UnicirclePressureHintLookup</code>): maps <code>1++</code> locally without changing <code>magPressure</code> or making network/Bluetooth calls. Unknown symbols return an explicit no-hint result. <code>UnicirclePressureHintLookupTest</code> checks parity with <code>pressureHintCatalog</code> in the bundled profiler.</li>
+<li><strong>Link index</strong> (<code>app/src/main/assets/local-link-index.js</code>): records observed links (including via <code>MutationObserver</code>) in <code>localStorage</code> key <code>local-link-index-v1</code>, capped at 200 entries. <code>blob:</code> downloads keep only <code>{kind:"download", filename}</code>. Durable links allow only <code>http:</code>, <code>https:</code> or <code>file:///android_asset/</code> without credentials. Nothing recorded is ever fetched.</li>
+<li><strong>Profiler WebView</strong>: loads only the bundled asset; file, content and network access are disabled and navigation away from the asset is blocked.</li>
+</ul>
+<div class="see"><strong>See also</strong><ul><li><a href="shield-lowstack.html">Local path plane</a></li><li><a href="parity.html">Parity hashes for the link index and profiler</a></li></ul></div>
+<div class="pager"><a href="shield-lowstack.html">← Shield-Lowstack Policy</a><a href="odm-services.html">Local ODM Services →</a></div>
+</main>
+</div>
+</body>
+</html>

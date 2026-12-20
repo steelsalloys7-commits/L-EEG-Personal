@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<title>Shield-Lowstack Policy — L-EEG-Personal Wiki</title>
+<link rel="stylesheet" href="assets/wiki.css">
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Wiki"><strong>L-EEG Wiki</strong>
+<a href="index.html">Home</a>
+<a href="tripartite.html">Tripartite Authority Gate</a>
+<a href="shield-lowstack.html" aria-current="page">Shield-Lowstack Policy</a>
+<a href="unicircle.html">Unicircle &amp; Link Index</a>
+<a href="odm-services.html">Local ODM Services</a>
+<a href="deploy.html">Local Deploy</a>
+<a href="android-build.html">Android &amp; Build Notes</a>
+<a href="parity.html">SHA-256 Parity Manifest</a>
+<hr>
+<a href="features/index.html">Feature Map</a>
+<a href="https://github.com/steelsalloys7-commits/L-EEG-Personal">GitHub repo</a></nav>
+<main>
+<h1>Dual-Secured Shield-Lowstack Policy</h1>
+<p><code>ShieldLowstackPolicy.kt</code> coordinates three security planes together with the <a href="tripartite.html">Tripartite Authority Gate</a>.</p>
+<ol>
+<li><strong>Local path plane</strong> (<code>isLocalPathSecured</code>): rejects empty strings and <code>..</code>; delegates to <code>LocalOnlyPathsInterconnectService.isPathStrictlyLocal()</code>, which blocks <code>http://</code>, <code>https://</code>, <code>ws://</code>, <code>wss://</code>, <code>ftp://</code>, <code>s3://</code>, <code>gs://</code> and permits local paths (<code>/sdcard/</code>, <code>/data/</code>, <code>sqlite:///</code>, <code>file:///</code>, <code>127.0.0.1</code>).</li>
+<li id="shield-egress"><strong>Optional online egress plane</strong> (<code>isOnlineUrlSecured</code>): air-gapped by default (<code>allowOnlineEgress = false</code>). When enabled it requires <code>https://</code>, no userinfo credentials, and the allowlisted host <code>discoveryprovider.audius.co</code>. <code>executeAudiusKeyless()</code> falls back to deterministic offline synthesis on error or when egress is disabled — that fallback is <em>simulated output, not network data</em>.</li>
+<li><strong>Inbound intent plane</strong> (<code>MainActivity.configureOfflineZeroSecretIntentGuard</code>, <code>onNewIntent</code>): strips known secret keys and any key containing <code>api_key</code>, <code>apikey</code>, <code>secret</code>, <code>token</code>, <code>password</code>, <code>auth_header</code> or <code>bearer</code>; clears <code>app_check_debug</code> preferences and <code>firebase.appcheck.debug.secret</code>.</li>
+</ol>
+<div class="note"><code>evaluateDualSecured</code> allows only when <code>localPathAllowed &amp;&amp; onlineOk &amp;&amp; forbiddenKeys.isEmpty() &amp;&amp; gateAllowed</code>.</div>
+<div class="see"><strong>See also</strong><ul><li><a href="tripartite.html">Tripartite Authority Gate</a></li><li><a href="odm-services.html">ODM loopback-only networking</a></li><li><a href="deploy.html">Build flavors (offline / LAN / online)</a></li></ul></div>
+<div class="pager"><a href="tripartite.html">← Tripartite Authority Gate</a><a href="unicircle.html">Unicircle &amp; Link Index →</a></div>
+</main>
+</div>
+</body>
+</html>

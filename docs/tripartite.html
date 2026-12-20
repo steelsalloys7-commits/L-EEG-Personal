@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<title>Tripartite Authority Gate — L-EEG-Personal Wiki</title>
+<link rel="stylesheet" href="assets/wiki.css">
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Wiki"><strong>L-EEG Wiki</strong>
+<a href="index.html">Home</a>
+<a href="tripartite.html" aria-current="page">Tripartite Authority Gate</a>
+<a href="shield-lowstack.html">Shield-Lowstack Policy</a>
+<a href="unicircle.html">Unicircle &amp; Link Index</a>
+<a href="odm-services.html">Local ODM Services</a>
+<a href="deploy.html">Local Deploy</a>
+<a href="android-build.html">Android &amp; Build Notes</a>
+<a href="parity.html">SHA-256 Parity Manifest</a>
+<hr>
+<a href="features/index.html">Feature Map</a>
+<a href="https://github.com/steelsalloys7-commits/L-EEG-Personal">GitHub repo</a></nav>
+<main>
+<h1>Structural Framework &amp; Hierarchical Authority (<code>Ω &gt; Δ &gt; ◈</code>)</h1>
+<p><code>app/src/main/java/com/example/service/TripartiteAuthorityGate.kt</code> implements deterministic precedence and fail-closed gating across three authority tiers.</p>
+<table>
+<thead><tr><th>Tier</th><th>Symbol</th><th>Domain</th><th>Principles</th><th>Precedence</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>Ω</code></td><td>Moral Standard</td><td>Human dignity, informed consent, truth-preservation, identity sovereignty</td><td>Highest (<code>resolvePrecedence</code>, <code>evaluate</code>)</td></tr>
+<tr><td>2</td><td><code>Δ</code></td><td>Press / Media</td><td>Semantic integrity, anti-stigma, patient voice protection</td><td>Secondary (overrides <code>◈</code>, bounded by <code>Ω</code>)</td></tr>
+<tr><td>3</td><td><code>◈</code></td><td>Government / Institutional</td><td>Chronological audit, chain-of-custody, forensic accountability</td><td>Tertiary (bounded by <code>Ω</code> and <code>Δ</code>)</td></tr>
+</tbody></table>
+
+<h3>4-Phase Intercycle (<code>runFourPhaseIntercycle()</code>)</h3>
+<ol>
+<li><strong>THESIS</strong> — establishes <code>Ω &gt; Δ &gt; ◈</code> as the invariant order.</li>
+<li><strong>ELENCHUS</strong> — three ordered questions:
+  <ul>
+  <li><code>Q1 (Ω)</code>: informed consent, dignity, <code>RULE_001</code> (<code>INPUT_B</code> present), no <code>emotions-blockstate-invalid</code>.</li>
+  <li><code>Q2 (Δ)</code>: framing preserves patient voice without stigma.</li>
+  <li><code>Q3 (◈)</code>: record chain-of-custody and chronological consistency.</li>
+  </ul></li>
+<li><strong>ANTITHESIS</strong> — on contradiction: <code>Ω</code> prevails when involved; <code>Δ</code> prevails on meaning over <code>◈</code> (which is kept as an annotated record); if only <code>◈</code> fails it is isolated for audit without fabricating a <code>Δ</code> override.</li>
+<li><strong>SYNTHESIS</strong>:
+  <ul>
+  <li><code>staticVetoActive = true</code> → <code>FORCE_DENY</code> at <code>PipelineStage.DEFENSE</code>; <code>LOOP_CYCLE</code> cannot bypass it.</li>
+  <li><code>humanCheckApproved = false</code> → <code>FORCE_DENY</code> at <code>DEFENSE</code> (fail closed).</li>
+  <li>Contradiction recovery → <code>REROUTE_TO_FLUID</code> up to <code>MAX_LOOP_CYCLES = 2</code>, then <code>FORCE_DENY</code>.</li>
+  <li>Clean pass → <code>ALLOW_SIGN</code> at <code>PipelineStage.ANALYTICAL_SIGN</code>.</li>
+  </ul></li>
+</ol>
+<div class="see"><strong>See also</strong><ul><li><a href="shield-lowstack.html">Shield-Lowstack Policy (uses the gate verdict)</a></li><li><a href="parity.html">Parity hash for TripartiteAuthorityGate.kt</a></li></ul></div>
+<div class="pager"><a href="index.html">← Home</a><a href="shield-lowstack.html">Shield-Lowstack Policy →</a></div>
+</main>
+</div>
+</body>
+</html>
