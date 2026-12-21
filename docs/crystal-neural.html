@@ -19,6 +19,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #back{display:inline-block;margin-top:5px}
 #err{position:fixed;z-index:2;bottom:0;left:0;right:0;display:none;margin:0;padding:8px;color:#ffaaaa;background:#000e;white-space:pre-wrap}
 @media(max-width:420px){#ui{padding:8px 10px}#ui label{grid-template-columns:76px minmax(80px,1fr) 32px;gap:5px}}
+#tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#tools button,#tools select{font:inherit;color:#cde;background:#0b2a2a;border:1px solid #6be4d155;border-radius:6px;padding:5px 9px}
+#tools #save{background:#70e6d1;color:#012;font-weight:700}
+#msg{margin:6px 0 0;min-height:1.2em;color:#9bb}
 </style>
 </head>
 <body>
@@ -31,6 +35,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <label for="spiral">Spiral <input id="spiral" type="range" min="0" max="2" step="0.01" value="0.6"><output>0.60</output></label>
 <label for="speed">Speed <input id="speed" type="range" min="0" max="3" step="0.01" value="1"><output>1.00</output></label>
 <label for="spin">Spiral spin <input id="spin" type="range" min="-1" max="1" step="0.01" value="0.15"><output>0.15</output></label>
+<div id="tools">
+  <button id="save" type="button">Save PNG</button>
+  <select id="exportScale" aria-label="Export size">
+    <option value="1">1× screen</option>
+    <option value="2" selected>2× HD</option>
+    <option value="4">4× print</option>
+  </select>
+  <button id="reset" type="button">Reset</button>
+</div>
+<p id="msg" role="status"></p>
 <a id="back" href="index.html">← L-EEG Wiki</a>
 </section>
 <pre id="err" role="alert"></pre>
@@ -257,12 +271,8 @@ void main() {
   let time = 0;
   let rotation = 0;
   let previous = performance.now();
-  function frame(now) {
-    const dt = Math.min((now - previous) / 1000, 0.1);
-    previous = now;
-    time += dt * Number(document.getElementById('speed').value);
-    rotation += dt * Number(document.getElementById('spin').value);
 
+  function draw() {
     gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
     gl.uniform1f(uniforms.u_time, time);
     gl.uniform2f(uniforms.u_mouse, mouse[0], mouse[1]);
@@ -271,9 +281,51 @@ void main() {
     });
     gl.uniform1f(uniforms.u_rot, rotation);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - previous) / 1000, 0.1);
+    previous = now;
+    time += dt * Number(document.getElementById('speed').value);
+    rotation += dt * Number(document.getElementById('spin').value);
+    draw();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+
+  const msg = document.getElementById('msg');
+  document.getElementById('reset').addEventListener('click', () => {
+    document.querySelectorAll('#ui input[type=range]').forEach(input => {
+      input.value = input.defaultValue;
+      input.dispatchEvent(new Event('input'));
+    });
+    msg.textContent = 'Defaults restored.';
+  });
+
+  document.getElementById('save').addEventListener('click', () => {
+    const want = Number(document.getElementById('exportScale').value);
+    const max = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    const k = Math.min(want, max[0] / innerWidth, max[1] / innerHeight);
+    const w = Math.max(1, Math.floor(innerWidth * k));
+    const h = Math.max(1, Math.floor(innerHeight * k));
+    canvas.width = w;
+    canvas.height = h;
+    gl.viewport(0, 0, w, h);
+    draw();
+    canvas.toBlob(blob => {
+      if (!blob) { msg.textContent = 'Export failed: empty image.'; return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'crystal-neural-' + w + 'x' + h + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      msg.textContent = 'Saved ' + w + '×' + h + ' PNG';
+    }, 'image/png');
+    resize();
+  });
 })();
 </script>
 </body>
