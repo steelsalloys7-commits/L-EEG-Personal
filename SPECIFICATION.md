@@ -1,4 +1,4 @@
-# Verification, Forensic Integrity & Local Execution Blueprint (`README.MD`)
+# Verification, Forensic Integrity & Local Execution Blueprint (`SPECIFICATION.md`)
 
 - **Protocol Seal**: `WWWH · U · S · S` (Universal System Specification)
 - **Forensic Baseline & Override Stack**: `Lex Forensica Baselina` & `O(L-Archetype)-to-Override` Stacks (`O(s) = (b0 × b1 × b2 × b3) × anom × over`)

@@ -12,7 +12,7 @@ Verification Gate: check:pass:true_only // SHA256SUMS.manifest
 
 1. Preamble & Scope
 
-These Terms and Conditions ("Terms") govern the use, reproduction, modification, and deployment of the Axiom Hex-Reflex (SY4-EEG BlockMind & MetaEye-Void Unified Stack) software, shaders, Rust crates, deployment scripts (deploy-rightout.sh, fixsnake-v2.sh), and documentation (README.MD, SECURITY.md).
+These Terms and Conditions ("Terms") govern the use, reproduction, modification, and deployment of the Axiom Hex-Reflex (SY4-EEG BlockMind & MetaEye-Void Unified Stack) software, shaders, Rust crates, deployment scripts (deploy-rightout.sh, fixsnake-v2.sh), and documentation (README.md, SPECIFICATION.md, SECURITY.md).
 
 The software incorporates an in-app and build-time Self-Correcting Licensing & T&C Engine (MOD-06) that continuously audits six mandatory compliance clauses (TC-01 .. TC-06) alongside the real-time [.odm highways] telemetric verification rails, automatically remediating any drift back to canonical compliance.
 

@@ -1,0 +1,47 @@
+name: Feature request (Computer builds it)
+description: Describe a change. The daily 8:00 automation builds it and opens a pull request.
+title: "[Feature]: "
+labels: [computer]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues from this form get the `computer` label automatically.
+        The daily run picks them up, builds the change on its own branch and opens a pull request that closes this issue.
+        Only issues opened by the repository owner are built.
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: The feature or fix, in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How will you know it works?
+      description: Expected behaviour, screens, or checks that should pass.
+      placeholder: |
+        - The settings screen shows ...
+        - CI stays green on Android and README watch
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Android app
+        - Node / loopback server
+        - CI workflows
+        - Documentation
+        - Other
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Files, links or constraints
+      description: Anything to touch or avoid.
+    validations:
+      required: false

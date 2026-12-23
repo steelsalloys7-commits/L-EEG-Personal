@@ -1,11 +1,9 @@
 package com.example
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -355,13 +353,8 @@ fun Sy4EegAxiomApp(
                                 onUpdateGamma = { viewModel.updateEegBands(gamma = it) },
                                 onApplyBiometricPreset = viewModel::applyBiometricPreset,
                                 onTriggerBleScan = {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !sensorEngine.hasBlePermissions()) {
-                                        blePermissionLauncher.launch(
-                                            arrayOf(
-                                                Manifest.permission.BLUETOOTH_SCAN,
-                                                Manifest.permission.BLUETOOTH_CONNECT
-                                            )
-                                        )
+                                    if (!sensorEngine.hasBlePermissions()) {
+                                        blePermissionLauncher.launch(sensorEngine.requiredBlePermissions())
                                     } else {
                                         sensorEngine.toggleBleNeuroScan()
                                     }

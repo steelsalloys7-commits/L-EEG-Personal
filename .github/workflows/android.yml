@@ -3,17 +3,23 @@ name: Android
 on:
   push:
     branches: [main, release]
-    paths: ["app/**", "*.kts", "gradle/**", "gradle.properties", "scripts/android_dev.sh", ".github/workflows/android.yml"]
+    paths: ["app/**", "*.kts", "*.gradle", "gradle/**", "gradle.properties", "scripts/android_dev.sh", "scripts/ble_permission_check.sh", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["app/**", "*.kts", "gradle/**", "gradle.properties", "scripts/android_dev.sh", ".github/workflows/android.yml"]
+    paths: ["app/**", "*.kts", "*.gradle", "gradle/**", "gradle.properties", "scripts/android_dev.sh", "scripts/ble_permission_check.sh", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Only supersede stale pull request runs; never cancel a build on main or release.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_EMULATOR_HOME: /home/runner/.android
@@ -24,12 +30,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platform-tools build-tools;36.0.0 platforms;android-36.1"
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Step 1 - Build, unit test, seal and verify
         run: scripts/android_dev.sh all
+      - name: Summarize APK digests
+        run: |
+          { echo '### Debug APK digests'; echo '```'; cat app/build/outputs/apk/offline/debug/SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       # Only APKs and digests are published; the debug keystore stays on the runner.
       - uses: actions/upload-artifact@v6
         with:
@@ -43,11 +52,28 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
       - name: Step 2 - Emulator verify and install
-        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 30
           target: default
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: scripts/android_dev.sh install
+          script: |
+            scripts/android_dev.sh install
+            scripts/ble_permission_check.sh
+      - name: Collect failure logs
+        if: failure()
+        run: |
+          mkdir -p ci-logs
+          adb logcat -d > ci-logs/logcat.txt 2>&1 || true
+          cp -r app/build/reports ci-logs/reports 2>/dev/null || true
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: failure-logs
+          path: ci-logs
+          if-no-files-found: ignore
+          retention-days: 7

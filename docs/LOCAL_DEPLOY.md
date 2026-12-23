@@ -74,5 +74,5 @@ If another web server fronts this path, serve only `index.html` and `public/`; d
 ## Out of scope / not guaranteed
 
 - The ODM command wrapper only simulates outside Termux (`executed:false`).
-- Rust components named in `README.MD` (`needle-discord-metacog`, Cilium policy) are not in this repository and are not deployed by these steps.
+- Rust components named in `SPECIFICATION.md` (`needle-discord-metacog`, Cilium policy) are not in this repository and are not deployed by these steps.
 - Android installability on a real device is not verified until step 6 is run on that device.
