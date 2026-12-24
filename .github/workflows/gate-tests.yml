@@ -1,0 +1,28 @@
+name: Gate simulator tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["tools/tripartite_gate_fixed.html", "tools/run_gate_tests.cjs", ".github/workflows/gate-tests.yml"]
+  pull_request:
+    paths: ["tools/tripartite_gate_fixed.html", "tools/run_gate_tests.cjs", ".github/workflows/gate-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Run regression suite (T1-T18)
+        run: node tools/run_gate_tests.cjs tools/tripartite_gate_fixed.html
