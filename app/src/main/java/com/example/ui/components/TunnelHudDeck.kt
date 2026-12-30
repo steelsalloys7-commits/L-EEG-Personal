@@ -287,6 +287,32 @@ fun TunnelHudDeck(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            Button(
+                onClick = onToggleWidescreenStage,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (state.widescreenStageEnabled) NeonGreen.copy(alpha = 0.24f) else NeonCyan.copy(alpha = 0.20f),
+                    contentColor = if (state.widescreenStageEnabled) NeonGreen else NeonCyan
+                ),
+                shape = RoundedCornerShape(6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        1.dp,
+                        if (state.widescreenStageEnabled) NeonGreen else NeonCyan,
+                        RoundedCornerShape(6.dp)
+                    )
+                    .testTag("btn_toggle_widescreen_stage")
+            ) {
+                Text(
+                    text = if (state.widescreenStageEnabled) "✓ 16:9 STAGE ON" else "▭ SHOW 16:9 STAGE",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 8.5.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)

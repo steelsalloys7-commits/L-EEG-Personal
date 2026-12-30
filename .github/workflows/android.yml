@@ -63,6 +63,7 @@ jobs:
           script: |
             scripts/android_dev.sh install
             scripts/ble_permission_check.sh
+            scripts/ui_button_check.sh
       - name: Collect failure logs
         if: failure()
         run: |

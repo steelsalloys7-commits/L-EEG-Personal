@@ -98,6 +98,8 @@ fun BiometricsHudDeck(
     onTriggerSonicSoundSwapTranslate: () -> Unit = {},
     onSelectSonicSoundSwapMode: (SonicSoundSwapMode) -> Unit = {},
     onSelectOdmTargetAndSelfTeach: (OdmAlignmentTarget) -> Unit = {},
+    onSealAtlasOdmToCodex: () -> Unit = {},
+    onOpenBlockMindDashboard: () -> Unit = {},
     onCopyToast: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -126,8 +128,29 @@ fun BiometricsHudDeck(
             onTriggerSonicSoundSwapTranslate = onTriggerSonicSoundSwapTranslate,
             onSelectSonicSoundSwapMode = onSelectSonicSoundSwapMode,
             onSelectOdmTargetAndSelfTeach = onSelectOdmTargetAndSelfTeach,
+            onSealAtlasOdmToCodex = onSealAtlasOdmToCodex,
             onCopyToast = onCopyToast
         )
+
+        // Opens the full-screen SY4-EEG BlockMind telemetry dashboard
+        Button(
+            onClick = onOpenBlockMindDashboard,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = NeonCyan.copy(alpha = 0.20f),
+                contentColor = NeonCyan
+            ),
+            shape = RoundedCornerShape(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, NeonCyan.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                .testTag("btn_open_blockmind_dashboard")
+        ) {
+            Text(
+                text = "OPEN BLOCKMIND DASHBOARD",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
 
         // 0. as[core] REAL-TIME RGB BIOMETRIC STREAM SERVICE LAYER -> BLOCKMIND DASHBOARD DRIVER
         HudCard(
