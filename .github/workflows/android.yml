@@ -3,9 +3,9 @@ name: Android
 on:
   push:
     branches: [main, release]
-    paths: ["app/**", "*.kts", "*.gradle", "gradle/**", "gradle.properties", "scripts/android_dev.sh", "scripts/ble_permission_check.sh", ".github/workflows/android.yml"]
+    paths: ["app/**", "*.kts", "*.gradle", "gradle/**", "gradle.properties", "scripts/android_dev.sh", "scripts/ble_permission_check.sh", "scripts/ui_button_check.sh", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["app/**", "*.kts", "*.gradle", "gradle/**", "gradle.properties", "scripts/android_dev.sh", "scripts/ble_permission_check.sh", ".github/workflows/android.yml"]
+    paths: ["app/**", "*.kts", "*.gradle", "gradle/**", "gradle.properties", "scripts/android_dev.sh", "scripts/ble_permission_check.sh", "scripts/ui_button_check.sh", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
