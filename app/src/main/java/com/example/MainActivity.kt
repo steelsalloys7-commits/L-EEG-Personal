@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -219,6 +222,10 @@ fun Sy4EegAxiomApp(
                 .padding(innerPadding)
         ) {
             val isWideWindow = maxWidth >= 600.dp || maxWidth > maxHeight
+            // Short portrait screens: cap the pinned 16:9 stage so the HUD deck keeps
+            // most of the height and its buttons stay reachable.
+            val isShortWindow = maxHeight < 720.dp
+            val stageMaxHeight = maxHeight * 0.38f
 
             // 1. Live 3D OpenGL ES 2.0 Hex-Reflex Tunnel Viewport (Full Background + Widescreen Cockpit)
             AxiomGlSurfaceViewport(
@@ -269,7 +276,15 @@ fun Sy4EegAxiomApp(
                             onCycleIntakeJumpMode = viewModel::cycleIntakeCantJumpMode,
                             onTriggerSonicSoundSwapTranslate = viewModel::triggerSonicSoundSwapTranslate,
                             onReanchorAtlasAndRestoreKnowability = viewModel::reanchorAtlasAndRestoreKnowability,
-                            modifier = Modifier.fillMaxWidth()
+                            viewportHeight = if (isShortWindow) 110.dp else 172.dp,
+                            modifier = if (isShortWindow) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = stageMaxHeight)
+                                    .verticalScroll(rememberScrollState())
+                            } else {
+                                Modifier.fillMaxWidth()
+                            }
                         )
                     }
 

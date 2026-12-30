@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
@@ -1329,6 +1330,7 @@ fun WidescreenTunnelStageBar(
     onCycleIntakeJumpMode: () -> Unit = {},
     onTriggerSonicSoundSwapTranslate: () -> Unit = {},
     onReanchorAtlasAndRestoreKnowability: () -> Unit = {},
+    viewportHeight: Dp = 172.dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -1344,7 +1346,7 @@ fun WidescreenTunnelStageBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(172.dp)
+                .height(viewportHeight)
                 .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
         ) {
             AxiomGlSurfaceViewport(
