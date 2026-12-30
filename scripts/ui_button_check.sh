@@ -116,11 +116,16 @@ check "Back closes the dashboard" dashboard_closed
 
 check "Tunnel tab opens" tap_text "=TUNNEL" 0
 stage_label_before=""
-if find_text "16:9 STAGE ON" 40 >/dev/null; then stage_label_before="on"; fi
+# Scroll until the toggle is visible under either label, then read its state
+# without scrolling further (scrolling past it hides it from the next dump).
+if find_text "16:9 STAGE" 40 >/dev/null && dump | grep -q "16:9 STAGE ON"; then
+  stage_label_before="on"
+fi
 check "16:9 stage toggle tapped" tap_text "16:9 STAGE" 0
 stage_flipped() {
-  if [ "$stage_label_before" = "on" ]; then find_text "SHOW 16:9 STAGE" 0 >/dev/null
-  else find_text "16:9 STAGE ON" 0 >/dev/null; fi
+  sleep 1
+  if [ "$stage_label_before" = "on" ]; then find_text "SHOW 16:9 STAGE" 3 >/dev/null
+  else find_text "16:9 STAGE ON" 3 >/dev/null; fi
 }
 check "16:9 stage toggle changes state" stage_flipped
 
