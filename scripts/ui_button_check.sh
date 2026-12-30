@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Emulator check that UI buttons open the features they name.
 # Run after scripts/android_dev.sh install with an emulator attached.
-# Flow: launch app -> EEG/RGB tab -> "OPEN BLOCKMIND DASHBOARD" -> dashboard shown
+# Flow: launch app -> EEG/RGB tab -> "SEAL ATLAS + ODM TO CODEX" -> "OPEN BLOCKMIND DASHBOARD" -> dashboard shown
 #       -> back closes it -> Tunnel tab "16:9 STAGE" toggle flips its label.
 set -uo pipefail
 
@@ -41,6 +41,23 @@ center_of() {
     awk '{ printf "%d %d\n", ($1+$3)/2, ($2+$4)/2 }'
 }
 
+# Swipes up inside the tallest vertical ScrollView (the HUD deck), falling back
+# to the screen-sized gesture when none is found.
+scroll_deck() {
+  local b
+  b="$(printf '%s' "$1" | tr '>' '\n' | grep 'scrollable="true"' | grep 'class="android.widget.ScrollView"' |
+    sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' |
+    awk '{ print ($4-$2), $0 }' | sort -rn | head -1 | cut -d' ' -f2-)"
+  if [ -n "$b" ]; then
+    # shellcheck disable=SC2086
+    set -- $b
+    local x=$((($1 + $3) / 2)) y1=$(($4 - ($4 - $2) / 10)) y2=$(($2 + ($4 - $2) / 10))
+    adb shell input swipe "$x" "$y1" "$x" "$y2" 500
+  else
+    adb shell input swipe "$SX" "$SY1" "$SX" "$SY2" 400
+  fi
+}
+
 # Finds text $1, scrolling the main column up to $2 times. Prints "x y".
 find_text() {
   local needle="$1" swipes="${2:-0}" n xml pos
@@ -48,7 +65,7 @@ find_text() {
     xml="$(dump)" || { echo "ERROR uiautomator dump failed" >&2; return 2; }
     pos="$(center_of "$xml" "$needle")"
     if [ -n "$pos" ]; then echo "$pos"; return 0; fi
-    adb shell input swipe "$SX" "$SY1" "$SX" "$SY2" 400
+    scroll_deck "$xml"
     sleep 1
   done
   return 1
@@ -78,7 +95,17 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 8
 
 check "EEG/RGB tab opens" tap_text "=EEG/RGB" 0
-check "Open BlockMind dashboard button found and tapped" tap_text "OPEN BLOCKMIND DASHBOARD" 8
+# The confirmation toast lasts ~2.6s, so dump straight after the tap.
+seal_and_confirm() {
+  local pos
+  pos="$(find_text "SEAL ATLAS + ODM TO CODEX" 60)" || return 1
+  # shellcheck disable=SC2086
+  adb shell input tap $pos
+  sleep 0.5
+  dump | grep -q "Sealed Atlas"
+}
+check "Seal Atlas + ODM to Codex button runs the seal" seal_and_confirm
+check "Open BlockMind dashboard button found and tapped" tap_text "OPEN BLOCKMIND DASHBOARD" 40
 check "BlockMind dashboard is shown" find_text "SY4-EEG // BLOCKMIND DASHBOARD" 0
 
 adb shell input keyevent KEYCODE_BACK
@@ -86,11 +113,10 @@ sleep 2
 dashboard_closed() { ! find_text "SY4-EEG // BLOCKMIND DASHBOARD" 0 >/dev/null; }
 check "Back closes the dashboard" dashboard_closed
 
-check "Seal Atlas + ODM to Codex button reachable" find_text "SEAL ATLAS + ODM TO CODEX" 12
 
 check "Tunnel tab opens" tap_text "=TUNNEL" 0
 stage_label_before=""
-if find_text "16:9 STAGE ON" 10 >/dev/null; then stage_label_before="on"; fi
+if find_text "16:9 STAGE ON" 40 >/dev/null; then stage_label_before="on"; fi
 check "16:9 stage toggle tapped" tap_text "16:9 STAGE" 0
 stage_flipped() {
   if [ "$stage_label_before" = "on" ]; then find_text "SHOW 16:9 STAGE" 0 >/dev/null
