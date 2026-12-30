@@ -73,7 +73,11 @@ find_text() {
 
 tap_text() {
   local label="$1" swipes="${2:-0}" pos
-  pos="$(find_text "$label" "$swipes")" || return 1
+  find_text "$label" "$swipes" >/dev/null || return 1
+  # Let any scroll fling settle, then re-read the position: a tap during a
+  # fling only stops the scroll and never reaches the button.
+  sleep 1.5
+  pos="$(find_text "$label" 0)" || return 1
   # shellcheck disable=SC2086
   adb shell input tap $pos
   sleep 2
@@ -97,12 +101,21 @@ sleep 8
 check "EEG/RGB tab opens" tap_text "=EEG/RGB" 0
 # The confirmation toast lasts ~2.6s, so dump straight after the tap.
 seal_and_confirm() {
-  local pos
-  pos="$(find_text "SEAL ATLAS + ODM TO CODEX" 60)" || return 1
-  # shellcheck disable=SC2086
-  adb shell input tap $pos
-  sleep 0.5
-  dump | grep -q "Sealed Atlas"
+  local pos attempt i
+  find_text "SEAL ATLAS + ODM TO CODEX" 60 >/dev/null || return 1
+  for attempt in 1 2; do
+    sleep 1.5
+    pos="$(find_text "SEAL ATLAS + ODM TO CODEX" 0)" || return 1
+    # shellcheck disable=SC2086
+    adb shell input tap $pos
+    # Sealing twice is harmless; poll a few quick dumps for the toast.
+    for i in 1 2 3; do
+      sleep 0.3
+      dump | grep -q "Sealed Atlas" && return 0
+    done
+    echo "  seal toast not seen on attempt $attempt" >&2
+  done
+  return 1
 }
 check "Seal Atlas + ODM to Codex button runs the seal" seal_and_confirm
 check "Open BlockMind dashboard button found and tapped" tap_text "OPEN BLOCKMIND DASHBOARD" 40
