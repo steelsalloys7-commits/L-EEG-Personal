@@ -63,11 +63,12 @@ jobs:
           script: |
             scripts/android_dev.sh install
             scripts/ble_permission_check.sh
+            scripts/ui_button_check.sh
       - name: Collect failure logs
         if: failure()
         run: |
           mkdir -p ci-logs
-          adb logcat -d > ci-logs/logcat.txt 2>&1 || true
+          timeout 20 adb logcat -d > ci-logs/logcat.txt 2>&1 || true
           cp -r app/build/reports ci-logs/reports 2>/dev/null || true
       - name: Upload failure logs
         if: failure()

@@ -1030,6 +1030,27 @@ fun AtlasKnowabilityCenterSpineCard(
                 color = if (atlas.lastCommandExitCode == 0) NeonGreen else AtlasCrimsonRed,
                 fontSize = 7.5.sp
             )
+
+            // Seals the current Atlas knowability + ODM stack into the SHA-256 Codex verifier
+            Button(
+                onClick = onSealAtlasOdmToCodex,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NeonGreen.copy(alpha = 0.22f),
+                    contentColor = NeonGreen
+                ),
+                shape = RoundedCornerShape(6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, NeonGreen, RoundedCornerShape(6.dp))
+                    .testTag("btn_seal_atlas_odm_to_codex")
+            ) {
+                Text(
+                    text = "SEAL ATLAS + ODM TO CODEX",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 8.5.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

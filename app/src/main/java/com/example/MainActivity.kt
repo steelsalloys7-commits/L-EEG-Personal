@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,7 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +68,7 @@ import com.example.ui.components.ProtocolOSublayerGateModal
 import com.example.ui.components.ScreenFilterAntStudioModal
 import com.example.ui.components.ScreenFilterAntViewportOverlay
 import com.example.ui.components.SpectLocalStatsHudDeck
+import com.example.ui.components.Sy4EegBlockMindDashboardScreen
 import com.example.ui.components.TunnelHudDeck
 import com.example.ui.components.UnicriticHudDeck
 import com.example.ui.components.WidescreenTunnelStageBar
@@ -169,6 +178,8 @@ fun Sy4EegAxiomApp(
         sensorEngine.toggleBleNeuroScan()
     }
 
+    var showBlockMindDashboard by rememberSaveable { mutableStateOf(false) }
+
     BackHandler(enabled = state.activeTab != HudTab.TUNNEL || !state.hudVisible) {
         if (!state.hudVisible) {
             viewModel.toggleHudVisibility()
@@ -211,6 +222,10 @@ fun Sy4EegAxiomApp(
                 .padding(innerPadding)
         ) {
             val isWideWindow = maxWidth >= 600.dp || maxWidth > maxHeight
+            // Short portrait screens: cap the pinned 16:9 stage so the HUD deck keeps
+            // most of the height and its buttons stay reachable.
+            val isShortWindow = maxHeight < 720.dp
+            val stageMaxHeight = maxHeight * 0.38f
 
             // 1. Live 3D OpenGL ES 2.0 Hex-Reflex Tunnel Viewport (Full Background + Widescreen Cockpit)
             AxiomGlSurfaceViewport(
@@ -261,7 +276,15 @@ fun Sy4EegAxiomApp(
                             onCycleIntakeJumpMode = viewModel::cycleIntakeCantJumpMode,
                             onTriggerSonicSoundSwapTranslate = viewModel::triggerSonicSoundSwapTranslate,
                             onReanchorAtlasAndRestoreKnowability = viewModel::reanchorAtlasAndRestoreKnowability,
-                            modifier = Modifier.fillMaxWidth()
+                            viewportHeight = if (isShortWindow) 110.dp else 172.dp,
+                            modifier = if (isShortWindow) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = stageMaxHeight)
+                                    .verticalScroll(rememberScrollState())
+                            } else {
+                                Modifier.fillMaxWidth()
+                            }
                         )
                     }
 
@@ -386,6 +409,8 @@ fun Sy4EegAxiomApp(
                                 onTriggerSonicSoundSwapTranslate = viewModel::triggerSonicSoundSwapTranslate,
                                 onSelectSonicSoundSwapMode = viewModel::selectSonicSoundSwapMode,
                                 onSelectOdmTargetAndSelfTeach = viewModel::selectOdmTargetAndSelfTeach,
+                                onSealAtlasOdmToCodex = viewModel::sealAtlasOdmToCodex,
+                                onOpenBlockMindDashboard = { showBlockMindDashboard = true },
                                 onCopyToast = viewModel::showToast
                             )
 
@@ -483,6 +508,31 @@ fun Sy4EegAxiomApp(
                     )
                 }
             }
+        }
+    }
+
+    if (showBlockMindDashboard) {
+        Dialog(
+            onDismissRequest = { showBlockMindDashboard = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Sy4EegBlockMindDashboardScreen(
+                state = state,
+                onNavigateBack = { showBlockMindDashboard = false },
+                onToggleMockStream = viewModel::toggleMockBiometricStream,
+                onTriggerSynapticBurst = viewModel::triggerMockSynapticBurst,
+                onToggleBlockMindStasis = viewModel::toggleBlockMindStasis,
+                onSetBlockMindPolarity = viewModel::setBlockMindPolarityFlux,
+                onSelectRgbMode = viewModel::selectRgbMode,
+                onApplyBiometricPreset = viewModel::applyBiometricPreset,
+                onUpdateDelta = { viewModel.updateEegBands(delta = it) },
+                onUpdateTheta = { viewModel.updateEegBands(theta = it) },
+                onUpdateAlpha = { viewModel.updateEegBands(alpha = it) },
+                onUpdateBeta = { viewModel.updateEegBands(beta = it) },
+                onUpdateGamma = { viewModel.updateEegBands(gamma = it) },
+                onReorderOsaMatrix = viewModel::reorderOsaMatrixNow,
+                onInjectAsCorePulse = { axis -> viewModel.injectAsCoreChromaticPulse(axis) }
+            )
         }
     }
 

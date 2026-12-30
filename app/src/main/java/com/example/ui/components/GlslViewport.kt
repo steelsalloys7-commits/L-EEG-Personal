@@ -57,7 +57,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.sp
 import com.example.model.HudTab
 import com.example.model.ShaderPreset
@@ -1002,14 +1007,14 @@ fun AxiomTopTelemetryHeader(
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        // Narrow (phone portrait) screens stack the title above a scrollable action row,
+        // so the action buttons never push the title to zero width or off-screen.
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val stackedHeader = maxWidth < 720.dp
+            val titleBlock: @Composable (Modifier) -> Unit = { blockModifier ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                modifier = blockModifier
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1030,10 +1035,13 @@ fun AxiomTopTelemetryHeader(
                 Column {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.horizontalScroll(rememberScrollState())
                     ) {
                         Text(
                             text = "SY4-EEG // AXIOM",
+                            maxLines = 1,
+                            softWrap = false,
                             style = MaterialTheme.typography.titleMedium,
                             color = NeonCyan
                         )
@@ -1138,14 +1146,18 @@ fun AxiomTopTelemetryHeader(
                         text = "${state.asIfTunnelState.label} • ROT FRQ: ${"%.2f".format(state.effectiveRotatingFrequencyHz)} Hz • ${if (state.atlasKnowabilityState.asAtlasRedActive) "AS ATLAS (RED) // ON LOST PATH" else "CENTER FILE-LINE [${state.atlasKnowabilityState.selectedFileLineCode}]"} • ${state.protocolOState.activeProvider.badge}",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (state.atlasKnowabilityState.asAtlasRedActive) AtlasCrimsonRed else state.asIfTunnelState.color,
-                        fontSize = 9.sp
+                        fontSize = 9.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-
+            }
+            val actionsBlock: @Composable (Modifier) -> Unit = { blockModifier ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = blockModifier
             ) {
                 StealthGateOrbButton(
                     orbKeyActive = state.protocolOState.orbKeyActive,
@@ -1203,6 +1215,28 @@ fun AxiomTopTelemetryHeader(
                     onClick = onToggleHud,
                     testTag = "btn_toggle_hud"
                 )
+            }
+            }
+            if (stackedHeader) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    titleBlock(Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(4.dp))
+                    actionsBlock(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .testTag("header_actions_row")
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    titleBlock(Modifier.weight(1f))
+                    actionsBlock(Modifier.testTag("header_actions_row"))
+                }
             }
         }
 
@@ -1296,6 +1330,7 @@ fun WidescreenTunnelStageBar(
     onCycleIntakeJumpMode: () -> Unit = {},
     onTriggerSonicSoundSwapTranslate: () -> Unit = {},
     onReanchorAtlasAndRestoreKnowability: () -> Unit = {},
+    viewportHeight: Dp = 172.dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -1311,7 +1346,7 @@ fun WidescreenTunnelStageBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(172.dp)
+                .height(viewportHeight)
                 .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
         ) {
             AxiomGlSurfaceViewport(
