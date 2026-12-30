@@ -7,7 +7,17 @@ set -uo pipefail
 
 PKG="${PKG:-com.aistudio.sy4eeg.vqkxmr}"
 XML=/sdcard/ui_check.xml
+OUT="${UI_CHECK_OUT:-ci-logs/ui}"
+mkdir -p "$OUT"
 fail=0
+step=0
+
+# Screen size drives the scroll gesture (emulator default is not 1080x1920).
+size="$(adb shell wm size | tr -d '\r' | awk -F': ' '/Override/{o=$2} /Physical/{p=$2} END{print (o?o:p)}')"
+W="${size%x*}"; H="${size#*x}"
+[ -n "$W" ] && [ -n "$H" ] || { W=1080; H=1920; }
+SX=$((W / 2)); SY1=$((H * 75 / 100)); SY2=$((H * 35 / 100))
+echo "Screen ${W}x${H}, scroll ${SX},${SY1} -> ${SX},${SY2}"
 
 dump() {
   local i
@@ -38,7 +48,7 @@ find_text() {
     xml="$(dump)" || { echo "ERROR uiautomator dump failed" >&2; return 2; }
     pos="$(center_of "$xml" "$needle")"
     if [ -n "$pos" ]; then echo "$pos"; return 0; fi
-    adb shell input swipe 540 1500 540 700 300
+    adb shell input swipe "$SX" "$SY1" "$SX" "$SY2" 400
     sleep 1
   done
   return 1
@@ -54,7 +64,13 @@ tap_text() {
 
 check() {
   local name="$1"; shift
-  if "$@"; then echo "PASS $name"; else echo "FAIL $name"; fail=1; fi
+  step=$((step + 1))
+  if "$@"; then echo "PASS $name"; else
+    echo "FAIL $name"; fail=1
+    dump > "$OUT/step${step}.xml" 2>/dev/null || true
+    adb exec-out screencap -p > "$OUT/step${step}.png" 2>/dev/null || true
+    printf '%s\n' "--- visible text at step $step:"; tr '>' '\n' < "$OUT/step${step}.xml" | sed -n 's/.*text="\([^"]\+\)".*/  \1/p' | head -40
+  fi
 }
 
 adb shell am force-stop "$PKG" || true
